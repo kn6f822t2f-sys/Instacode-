@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>instantcharge – Krypto kaufen, verkaufen und vom KI-Bot traden lassen</title>
+<meta name="description" content="instantcharge: Krypto kaufen und verkaufen mit deiner Zahlungsart. Ein KI-Bot handelt automatisch mit dem Geld einer getrennten Bot-Wallet.">
+<meta name="theme-color" content="#0A0B0D">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="demo-bar" role="note" id="demoBar">Kurse werden geladen.</div>
+
+<header class="top">
+  <a class="logo" href="#start" aria-label="instantcharge Startseite">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.5z" fill="currentColor"/></svg>
+    <span>instant<b>charge</b></span>
+  </a>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="#bot">KI-Bot</a>
+    <a href="#handel">Kaufen und verkaufen</a>
+    <a href="#wallet">Wallet</a>
+    <a href="#sicherheit">Sicherheit</a>
+  </nav>
+  <div class="top-bal">
+    <span class="muted">Guthaben</span>
+    <b id="topEur" class="mono">0,00 €</b>
+    <button class="btn btn-sm" data-dlg="deposit">Einzahlen</button>
+  </div>
+</header>
+
+<div class="ticker" aria-hidden="true"><div class="ticker-in" id="ticker"></div></div>
+
+<main>
+
+<section class="hero" id="start">
+  <div class="hero-copy">
+    <h1>Krypto kaufen.<br><span class="acc">Den Rest tradet dein KI-Bot.</span></h1>
+    <p class="lead">Kauf und verkauf Krypto mit der Zahlungsart, die du sowieso nutzt. Lade eine getrennte Bot-Wallet auf, und der Bot handelt nur mit diesem Geld und nur innerhalb deiner Grenzen.</p>
+    <div class="row">
+      <a class="btn btn-acc" href="#bot">Bot einrichten</a>
+      <a class="btn" href="#handel">Krypto kaufen</a>
+    </div>
+    <ul class="facts">
+      <li><b>Getrennte Wallet</b><span>Der Bot kommt nie an dein Hauptguthaben.</span></li>
+      <li><b>Feste Grenzen</b><span>Stop-Loss, Positionsgröße und Notbremse legst du fest.</span></li>
+      <li><b>Jederzeit stoppen</b><span>Ein Klick schließt alle Positionen.</span></li>
+    </ul>
+  </div>
+
+  <div class="card hero-card" aria-label="Live-Signal des Bots">
+    <div class="between">
+      <div>
+        <div class="muted small">KI-Signal Bitcoin</div>
+        <div class="big mono" id="heroPrice">–</div>
+      </div>
+      <span class="pill" id="heroStatus">Bot aus</span>
+    </div>
+    <canvas id="heroChart" height="150"></canvas>
+    <div class="gauge">
+      <div class="between small"><span class="muted">Fällt eher</span><span id="heroConf" class="mono">–</span><span class="muted">Steigt eher</span></div>
+      <div class="gauge-bar"><i id="heroBar"></i></div>
+    </div>
+    <div class="between small">
+      <span class="muted">Ergebnis Bot-Wallet</span>
+      <b class="mono" id="heroPnl">0,00 €</b>
+    </div>
+  </div>
+</section>
+
+<section id="bot" class="sec">
+  <div class="sec-head">
+    <h2>KI-Trading-Bot</h2>
+    <p class="muted">Der Bot lernt laufend aus den Kursen und schätzt jede Minute für jeden Coin neu, ob er eher steigt oder fällt. Danach kauft oder verkauft er. Er arbeitet ausschließlich mit dem Geld in der Bot-Wallet.</p>
+  </div>
+
+  <div class="bot-grid">
+    <div class="card bot-main">
+      <div class="between wrap">
+        <div>
+          <div class="muted small">Bot-Wallet</div>
+          <div class="huge mono" id="botEquity">0,00 €</div>
+          <div class="small"><span class="muted">Ergebnis</span> <b class="mono" id="botPnl">0,00 €</b> <span class="muted" id="botPnlPct"></span></div>
+        </div>
+        <div class="row">
+          <button class="btn" data-dlg="botIn">Aufladen</button>
+          <button class="btn" data-dlg="botOut">Auszahlen</button>
+          <button class="btn btn-acc" id="botToggle">Bot starten</button>
+        </div>
+      </div>
+      <canvas id="botChart" height="200"></canvas>
+      <div class="stats">
+        <div><span class="muted small">Frei in EUR</span><b class="mono" id="botFree">0,00 €</b></div>
+        <div><span class="muted small">In Positionen</span><b class="mono" id="botInPos">0,00 €</b></div>
+        <div><span class="muted small">Trades</span><b class="mono" id="botCount">0</b></div>
+        <div><span class="muted small">Gewinn-Trades</span><b class="mono" id="botWin">–</b></div>
+        <div><span class="muted small">Trefferquote Modell</span><b class="mono" id="botAcc">–</b></div>
+      </div>
+      <p class="notice" id="botNotice" hidden></p>
+    </div>
+
+    <div class="card">
+      <h3>Risiko</h3>
+      <div class="seg" id="profiles" role="radiogroup" aria-label="Risikoprofil"></div>
+      <dl class="kv" id="profileInfo"></dl>
+      <button class="btn btn-danger wide" id="botPanic">Alle Positionen schließen und stoppen</button>
+    </div>
+
+    <div class="card">
+      <h3>Signale</h3>
+      <p class="muted small">Schalter aus: Der Bot fasst den Coin nicht an.</p>
+      <div id="signals" class="signals"></div>
+    </div>
+
+    <div class="card bot-log">
+      <h3>Letzte Trades des Bots</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Zeit</th><th>Coin</th><th>Aktion</th><th class="r">Betrag</th><th class="r">Kurs</th><th class="r">Ergebnis</th><th>Grund</th></tr></thead>
+          <tbody id="botTrades"><tr><td colspan="7" class="muted">Noch keine Trades. Lade die Bot-Wallet auf und starte den Bot.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="handel" class="sec">
+  <div class="sec-head">
+    <h2>Kaufen und verkaufen</h2>
+    <p class="muted">Wähl Coin, Betrag und Zahlungsart. Den Kurs und alle Gebühren siehst du, bevor du bestätigst.</p>
+  </div>
+  <div class="trade-grid">
+    <form class="card trade" id="tradeForm" novalidate>
+      <div class="seg" role="tablist">
+        <button type="button" role="tab" class="on" data-side="buy">Kaufen</button>
+        <button type="button" role="tab" data-side="sell">Verkaufen</button>
+      </div>
+      <div class="chips" id="coinChips"></div>
+      <label class="field">
+        <span class="between"><span id="amtLabel">Betrag in Euro</span><button type="button" class="link" id="amtMax" hidden>Alles</button></span>
+        <div class="input"><input id="amt" inputmode="decimal" autocomplete="off" value="100" aria-describedby="tradeErr"><span>€</span></div>
+      </label>
+      <div class="quick" id="quick"></div>
+      <div id="payBlock">
+        <div class="field-label">Zahlungsart</div>
+        <div class="pays" id="pays" role="radiogroup" aria-label="Zahlungsart"></div>
+      </div>
+      <dl class="kv" id="quote"></dl>
+      <p class="err" id="tradeErr" role="alert"></p>
+      <button class="btn btn-acc wide" id="tradeBtn">Kaufen</button>
+    </form>
+
+    <div class="card">
+      <h3>Markt</h3>
+      <div class="table-wrap">
+        <table class="market">
+          <thead><tr><th>Coin</th><th class="r">Kurs</th><th class="r">24 Stunden</th><th class="hide-s">Verlauf</th><th></th></tr></thead>
+          <tbody id="market"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="wallet" class="sec">
+  <div class="sec-head">
+    <h2>Deine Wallet</h2>
+    <p class="muted">Hauptwallet und Bot-Wallet sind getrennt. Geld wechselt nur dann die Seite, wenn du es verschiebst.</p>
+  </div>
+  <div class="wallet-grid">
+    <div class="card">
+      <div class="between wrap">
+        <div>
+          <div class="muted small">Gesamtwert Hauptwallet</div>
+          <div class="huge mono" id="walTotal">0,00 €</div>
+        </div>
+        <div class="row">
+          <button class="btn" data-dlg="deposit">Einzahlen</button>
+          <button class="btn" data-dlg="withdraw">Auszahlen</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Bestand</th><th class="r">Menge</th><th class="r">Wert</th></tr></thead>
+          <tbody id="holdings"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Verlauf</h3>
+      <ul class="txs" id="txs"><li class="muted">Noch keine Buchungen.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section id="sicherheit" class="sec">
+  <div class="sec-head">
+    <h2>So bleibt der Bot an der Leine</h2>
+  </div>
+  <div class="three">
+    <div class="card"><h3>Getrennte Wallet</h3><p class="muted">Der Bot hat nur Zugriff auf die Bot-Wallet. Dein Hauptguthaben und deine gekauften Coins bleiben unberührt, egal was am Markt passiert.</p></div>
+    <div class="card"><h3>Grenzen pro Trade</h3><p class="muted">Jede Position hat eine feste Größe, einen Stop-Loss und ein Gewinnziel. Welche Werte gelten, zeigt dir das gewählte Risikoprofil.</p></div>
+    <div class="card"><h3>Notbremse</h3><p class="muted">Fällt die Bot-Wallet um mehr als die erlaubte Grenze, schließt der Bot alles und schaltet sich ab. Du kannst das auch jederzeit selbst auslösen.</p></div>
+  </div>
+  <p class="risk"><b>Risikohinweis.</b> Krypto-Kurse schwanken stark. Ein Bot kann Verluste machen, bis hin zum Verlust des gesamten Geldes in der Bot-Wallet. Die Demo rechnet mit echten Kursen, aber ohne echte Orders. Im echten Handel fällt das Ergebnis schlechter aus, weil Orders nicht immer zum angezeigten Kurs ausgeführt werden. Das ist keine Anlageberatung.</p>
+</section>
+
+</main>
+
+<footer class="foot">
+  <span class="logo"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.5z" fill="currentColor"/></svg><span>instant<b>charge</b></span></span>
+  <span class="muted small">Demo-Version. Kein echter Handel, keine echten Zahlungen.</span>
+  <button class="link small" id="resetBtn">Demo zurücksetzen</button>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form method="dialog" id="dlgForm" novalidate>
+    <h3 id="dlgTitle"></h3>
+    <p class="muted small" id="dlgHint"></p>
+    <label class="field">
+      <span class="between"><span>Betrag in Euro</span><button type="button" class="link" id="dlgMax" hidden>Alles</button></span>
+      <div class="input"><input id="dlgAmt" inputmode="decimal" autocomplete="off" aria-describedby="dlgErr"><span>€</span></div>
+    </label>
+    <div id="dlgPayBlock">
+      <div class="field-label" id="dlgPayLabel">Zahlungsart</div>
+      <div class="pays" id="dlgPays" role="radiogroup"></div>
+    </div>
+    <p class="err" id="dlgErr" role="alert"></p>
+    <div class="row end">
+      <button type="button" class="btn" id="dlgCancel">Abbrechen</button>
+      <button class="btn btn-acc" id="dlgOk">Bestätigen</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
