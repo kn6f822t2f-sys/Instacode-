@@ -57,7 +57,7 @@ function toast(msg) {
 }
 
 /* ---------- Zustand ---------- */
-const KEY = "instantcharge-demo-v1";
+const KEY = "instantcharge-demo-v2";
 const fresh = () => ({
   main: { eur: 0, coins: {} },
   bot: { eur: 0, pos: {}, trades: [], pnlHist: [], net: 0, peak: 0, running: false, profile: "mid",
@@ -70,17 +70,41 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 
 /* ---------- Markt-Simulation ---------- */
 const HIST = 300, DRIFT = 0.15; // schwache Trends: der Markt bleibt überwiegend Zufall
-const M = {}; // id -> { h: Kurse, mu, left }
+const M = {}; // id -> { h: Schlusskurse je Takt, last: aktueller Kurs, open: Kurs vor 24 h }
+let LIVE = false, lastUpdate = 0; // LIVE: echte Kurse, ein Takt = 1 Minute. Sonst Simulation, ein Takt = 1 Sekunde.
 function step(c) {
   const m = M[c.id];
   if (--m.left <= 0) { m.mu = [-DRIFT, 0, 0, DRIFT][Math.floor(Math.random() * 4)] * c.vol; m.left = 60 + Math.floor(Math.random() * 180); }
   const p = m.h[m.h.length - 1] * Math.exp(m.mu + c.vol * gauss());
-  m.h.push(p); if (m.h.length > HIST) m.h.shift();
+  bar(c.id, p); m.open = m.h[Math.max(0, m.h.length - 121)];
 }
-const P = id => M[id].h[M[id].h.length - 1];
+function bar(id, p) { const m = M[id]; m.h.push(p); if (m.h.length > HIST) m.h.shift(); m.last = p; }
+const P = id => M[id].last;
+
+/* ---------- Echte Kurse (öffentliche Marktdaten von Binance, EUR-Paare) ---------- */
+const API = "https://data-api.binance.vision/api/v3/";
+const SYM = id => id + "EUR";
+async function getJson(path) {
+  const r = await fetch(API + path, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+async function pollPrices() {
+  const rows = await getJson("ticker/24hr?type=MINI&symbols=" + encodeURIComponent(JSON.stringify(COINS.map(c => SYM(c.id)))));
+  for (const r of rows) { const m = M[r.symbol.slice(0, -3)], p = +r.lastPrice; if (m && p > 0) { m.last = p; m.open = +r.openPrice || p; } }
+  lastUpdate = Date.now();
+}
+async function loadLive() {
+  const all = await Promise.all(COINS.map(c => getJson(`klines?symbol=${SYM(c.id)}&interval=1m&limit=1000`)));
+  const closes = all.map(k => k.slice(0, -1).map(r => +r[4])), n = Math.min(...closes.map(a => a.length));
+  if (n < 200) throw new Error("zu wenig Verlauf");
+  COINS.forEach(c => M[c.id] = { h: [], last: 0, open: 0 });
+  for (let i = 0; i < n; i++) { T++; COINS.forEach((c, k) => { bar(c.id, closes[k][closes[k].length - n + i]); learn(c.id, T); }); }
+  await pollPrices();
+}
 
 /* ---------- Modell: logistische Regression, lernt laufend ---------- */
-const HORIZON = 6, LR = 0.004, DECAY = 0.9999;
+let HORIZON = 6; const LR = 0.004, DECAY = 0.9999;
 const model = { w: [0, 0, 0, 0, 0, 0], hits: [], pending: {}, p: {} };
 COINS.forEach(c => { model.pending[c.id] = []; model.p[c.id] = 0.5; });
 const sigmoid = z => 1 / (1 + Math.exp(-z));
@@ -114,7 +138,7 @@ const botPosValue = () => Object.entries(S.bot.pos).reduce((a, [id, p]) => a + p
 const botEquity = () => S.bot.eur + botPosValue();
 const botPnl = () => botEquity() - S.bot.net;
 
-const MIN_HOLD = 30, COOLDOWN = 60, cool = {}; // gegen Hin-und-her-Handeln, das nur Gebühren kostet
+let MIN_HOLD = 30, COOLDOWN = 60; const cool = {}; // gegen Hin-und-her-Handeln, das nur Gebühren kostet
 function botTrade(id, side, reason) {
   const b = S.bot, p = P(id);
   if (side === "buy") {
@@ -135,17 +159,26 @@ function botTrade(id, side, reason) {
 function botCloseAll(reason) { Object.keys(S.bot.pos).forEach(id => botTrade(id, "sell", reason)); }
 function botStop(notice) { S.bot.running = false; S.bot.notice = notice || ""; }
 
-function botTick() {
+// Signale: einmal je Takt, wenn ein neuer Schlusskurs da ist.
+function botSignals() {
   const b = S.bot; if (!b.running) return;
   const pr = PROFILES[b.profile];
   for (const c of COINS) {
     const pos = b.pos[c.id], p = model.p[c.id];
-    if (pos) {
-      const g = P(c.id) / pos.entry - 1;
-      if (g <= -pr.sl) botTrade(c.id, "sell", "Stop-Loss");
-      else if (g >= pr.tp) botTrade(c.id, "sell", "Gewinnziel erreicht");
-      else if (!b.enabled[c.id] || (p < pr.exit && T - (pos.t || 0) >= MIN_HOLD)) botTrade(c.id, "sell", b.enabled[c.id] ? "Signal gedreht" : "Coin abgeschaltet");
-    } else if (b.enabled[c.id] && p > pr.entry && T >= (cool[c.id] || 0)) botTrade(c.id, "buy", "Signal " + num(p * 100, 0) + " %");
+    if (pos) { if (p < pr.exit && T - (pos.t || 0) >= MIN_HOLD) botTrade(c.id, "sell", "Signal gedreht"); }
+    else if (b.enabled[c.id] && p > pr.entry && T >= (cool[c.id] || 0)) botTrade(c.id, "buy", "Signal " + num(p * 100, 0) + " %");
+  }
+}
+// Grenzen: bei jedem neuen Kurs.
+function botRisk() {
+  const b = S.bot; if (!b.running) return;
+  const pr = PROFILES[b.profile];
+  for (const c of COINS) {
+    const pos = b.pos[c.id]; if (!pos) continue;
+    const g = P(c.id) / pos.entry - 1;
+    if (g <= -pr.sl) botTrade(c.id, "sell", "Stop-Loss");
+    else if (g >= pr.tp) botTrade(c.id, "sell", "Gewinnziel erreicht");
+    else if (!b.enabled[c.id]) botTrade(c.id, "sell", "Coin abgeschaltet");
   }
   const pnl = botPnl(); b.peak = Math.max(b.peak, pnl);
   if (b.net > 0 && (b.peak - pnl) / b.net >= pr.dd) {
@@ -158,15 +191,32 @@ function botTick() {
 /* ---------- Zeit ---------- */
 let T = 0;
 const dirty = { trades: true, txs: true, holdings: true };
+function track(every) {
+  const b = S.bot;
+  if (T2 % every === 0 && (b.net > 0 || b.pnlHist.length)) { b.pnlHist.push(+botPnl().toFixed(2)); if (b.pnlHist.length > 720) b.pnlHist.shift(); }
+  if (T2 % 5 === 0) save();
+}
+let T2 = 0, curMin = 0;
+// Simulation: jede Sekunde ein Takt.
 function tick(live) {
   T++;
   for (const c of COINS) { step(c); learn(c.id, T); }
   if (!live) return;
-  botTick();
-  const b = S.bot;
-  if (b.net > 0 || b.pnlHist.length) { b.pnlHist.push(+botPnl().toFixed(2)); if (b.pnlHist.length > 600) b.pnlHist.shift(); }
+  T2++; botRisk(); botSignals();
   COINS.forEach(c => S.prices[c.id] = P(c.id));
-  if (T % 5 === 0) save();
+  track(1); render();
+}
+// Echte Kurse: jede Sekunde Grenzen prüfen, jede volle Minute ein Takt mit neuen Signalen.
+const stale = () => LIVE && Date.now() - lastUpdate > 20000;
+function liveTick() {
+  T2++;
+  if (T2 % 3 === 0) pollPrices().catch(() => {});
+  if (!stale()) {
+    botRisk();
+    const min = Math.floor(Date.now() / 60000);
+    if (min !== curMin) { curMin = min; T++; for (const c of COINS) { bar(c.id, P(c.id)); learn(c.id, T); } botSignals(); }
+    track(10);
+  }
   render();
 }
 
@@ -231,21 +281,24 @@ const set = (el, text, c) => { if (el.textContent !== text) el.textContent = tex
 function render() {
   const b = S.bot;
   for (const c of COINS) {
-    const h = M[c.id].h, p = P(c.id), ch = p / h[Math.max(0, h.length - 121)] - 1;
+    const h = M[c.id].h, p = P(c.id), ch = p / M[c.id].open - 1;
     all(`[data-tp="${c.id}"]`).forEach(e => set(e, price(p)));
     all(`[data-tc="${c.id}"]`).forEach(e => set(e, pct(ch), "mono " + cls(ch)));
     set(document.querySelector(`[data-mp="${c.id}"]`), price(p));
     set(document.querySelector(`[data-mc="${c.id}"]`), pct(ch), "r " + cls(ch));
-    chart(document.querySelector(`[data-ms="${c.id}"]`), h.slice(-120), ch >= 0 ? "#3DDC97" : "#FF6B81", { lw: 1.5, pad: 3 });
+    chart(document.querySelector(`[data-ms="${c.id}"]`), h.slice(-120).concat(p), p >= h[Math.max(0, h.length - 120)] ? "#3DDC97" : "#FF6B81", { lw: 1.5, pad: 3 });
     const s = model.p[c.id], pos = b.pos[c.id], bar = document.querySelector(`[data-sb="${c.id}"]`);
     bar.style.width = (s * 100).toFixed(0) + "%";
     bar.style.background = s > 0.55 ? "#3DDC97" : s < 0.45 ? "#FF6B81" : "#7D8592";
     set(document.querySelector(`[data-ss="${c.id}"]`),
       pos ? "Position offen, " + pct(P(c.id) / pos.entry - 1) : num(s * 100, 0) + " % für steigend");
   }
+  set($("demoBar"), !LIVE ? "Demo mit Spielgeld. Die Kurse sind simuliert, weil gerade keine echten Kurse erreichbar sind. Es fließt kein echtes Geld."
+    : stale() ? "Keine Verbindung zu den Kursen. Der Bot wartet, bis wieder Kurse kommen."
+    : "Echte Kurse von Binance, Stand " + time(lastUpdate) + ". Gehandelt wird mit Spielgeld, es fließt kein echtes Geld.");
   // Hero
   set($("heroPrice"), price(P("BTC")));
-  chart($("heroChart"), M.BTC.h.slice(-160), "#C8FF3E", { fill: true });
+  chart($("heroChart"), M.BTC.h.slice(-180).concat(P("BTC")), "#C8FF3E", { fill: true });
   const hp = model.p.BTC;
   $("heroBar").style.left = (hp * 100).toFixed(0) + "%";
   set($("heroConf"), num(hp * 100, 0) + " % für steigend");
@@ -437,14 +490,19 @@ function wire() {
 }
 
 /* ---------- Start ---------- */
-(function init() {
-  for (const c of COINS) M[c.id] = { h: [c.start], mu: 0, left: 0 };
+function initSim() {
+  for (const c of COINS) M[c.id] = { h: [c.start], last: c.start, open: c.start, mu: 0, left: 0 };
   for (let i = 0; i < 600; i++) tick(false);            // Vorlauf: Verlauf erzeugen, Modell anlernen
   for (const c of COINS) {                              // an gespeicherten Kursen anknüpfen
     const last = S.prices[c.id]; if (!(last > 0)) continue;
-    const f = last / P(c.id); M[c.id].h = M[c.id].h.map(v => v * f);
+    const f = last / P(c.id), m = M[c.id]; m.h = m.h.map(v => v * f); m.last *= f; m.open *= f;
     model.pending[c.id].forEach(s => s.price *= f);
   }
+}
+(async function init() {
+  const sim = new URLSearchParams(location.search).has("sim");
+  try { if (sim) throw 0; HORIZON = 10; MIN_HOLD = 10; COOLDOWN = 15; await loadLive(); LIVE = true; curMin = Math.floor(Date.now() / 60000); S.prices = {}; }
+  catch { HORIZON = 6; MIN_HOLD = 30; COOLDOWN = 60; T = 0; model.w.fill(0); model.hits = []; COINS.forEach(c => { model.pending[c.id] = []; model.p[c.id] = 0.5; }); initSim(); }
   build(); wire(); renderTradeForm(); render();
-  setInterval(() => tick(true), 1000);
+  setInterval(LIVE ? liveTick : () => tick(true), 1000);
 })();

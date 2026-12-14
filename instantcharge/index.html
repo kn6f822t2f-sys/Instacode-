@@ -12,7 +12,7 @@
 </head>
 <body>
 
-<div class="demo-bar" role="note">Demo mit Spielgeld. Die Kurse sind simuliert, es fließt kein echtes Geld.</div>
+<div class="demo-bar" role="note" id="demoBar">Kurse werden geladen.</div>
 
 <header class="top">
   <a class="logo" href="#start" aria-label="instantcharge Startseite">
@@ -39,7 +39,7 @@
 <section class="hero" id="start">
   <div class="hero-copy">
     <h1>Krypto kaufen.<br><span class="acc">Den Rest tradet dein KI-Bot.</span></h1>
-    <p class="lead">Kauf und verkauf Krypto mit der Zahlungsart, die du sowieso nutzt. Lade eine getrennte Bot-Wallet auf, und der Bot handelt rund um die Uhr nur mit diesem Geld und nur innerhalb deiner Grenzen.</p>
+    <p class="lead">Kauf und verkauf Krypto mit der Zahlungsart, die du sowieso nutzt. Lade eine getrennte Bot-Wallet auf, und der Bot handelt nur mit diesem Geld und nur innerhalb deiner Grenzen.</p>
     <div class="row">
       <a class="btn btn-acc" href="#bot">Bot einrichten</a>
       <a class="btn" href="#handel">Krypto kaufen</a>
@@ -74,7 +74,7 @@
 <section id="bot" class="sec">
   <div class="sec-head">
     <h2>KI-Trading-Bot</h2>
-    <p class="muted">Der Bot lernt laufend aus den Kursen, schätzt für jeden Coin, ob er eher steigt oder fällt, und handelt danach. Er arbeitet ausschließlich mit dem Geld in der Bot-Wallet.</p>
+    <p class="muted">Der Bot lernt laufend aus den Kursen und schätzt jede Minute für jeden Coin neu, ob er eher steigt oder fällt. Danach kauft oder verkauft er. Er arbeitet ausschließlich mit dem Geld in der Bot-Wallet.</p>
   </div>
 
   <div class="bot-grid">
@@ -157,7 +157,7 @@
       <h3>Markt</h3>
       <div class="table-wrap">
         <table class="market">
-          <thead><tr><th>Coin</th><th class="r">Kurs</th><th class="r">Trend</th><th class="hide-s">Verlauf</th><th></th></tr></thead>
+          <thead><tr><th>Coin</th><th class="r">Kurs</th><th class="r">24 Stunden</th><th class="hide-s">Verlauf</th><th></th></tr></thead>
           <tbody id="market"></tbody>
         </table>
       </div>
@@ -205,7 +205,7 @@
     <div class="card"><h3>Grenzen pro Trade</h3><p class="muted">Jede Position hat eine feste Größe, einen Stop-Loss und ein Gewinnziel. Welche Werte gelten, zeigt dir das gewählte Risikoprofil.</p></div>
     <div class="card"><h3>Notbremse</h3><p class="muted">Fällt die Bot-Wallet um mehr als die erlaubte Grenze, schließt der Bot alles und schaltet sich ab. Du kannst das auch jederzeit selbst auslösen.</p></div>
   </div>
-  <p class="risk"><b>Risikohinweis.</b> Krypto-Kurse schwanken stark. Ein Bot kann Verluste machen, bis hin zum Verlust des gesamten Geldes in der Bot-Wallet. Ergebnisse aus dieser Demo entstehen auf einem simulierten Markt und sagen nichts über echte Märkte aus. Das ist keine Anlageberatung.</p>
+  <p class="risk"><b>Risikohinweis.</b> Krypto-Kurse schwanken stark. Ein Bot kann Verluste machen, bis hin zum Verlust des gesamten Geldes in der Bot-Wallet. Die Demo rechnet mit echten Kursen, aber ohne echte Orders. Im echten Handel fällt das Ergebnis schlechter aus, weil Orders nicht immer zum angezeigten Kurs ausgeführt werden. Das ist keine Anlageberatung.</p>
 </section>
 
 </main>
