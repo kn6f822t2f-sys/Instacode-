@@ -17,6 +17,17 @@ const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
+// Schutz-Kopfzeilen für alles, was diese Website selbst ausliefert – dieselben wie beim Shop-Server.
+// Durchgereichte Antworten bringen die Kopfzeilen des Shop-Servers mit; die haben dann Vorrang.
+app.use((req, res, next) => {
+  res.set({
+    "x-content-type-options": "nosniff", "x-frame-options": "SAMEORIGIN", "referrer-policy": "no-referrer",
+    "cross-origin-opener-policy": "same-origin-allow-popups", "cross-origin-resource-policy": "same-origin",
+  });
+  if (req.secure) res.set("strict-transport-security", "max-age=31536000; includeSubDomains");
+  next();
+});
+
 // Erreichbarkeit dieser Website selbst (ohne den Shop-Server zu fragen).
 app.get("/_/health", (req, res) => res.json({ ok: true, v: ASSET_V }));
 

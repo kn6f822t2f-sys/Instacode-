@@ -157,3 +157,15 @@ test("Symbol und Vorschaubild kommen im neuen Design von der Website", async () 
     await r.arrayBuffer();
   }
 });
+
+test("Schutz-Kopfzeilen auf eigenen Seiten; durchgereichte Antworten behalten die des Shop-Servers", async () => {
+  const own = await site.get("/", { headers: { "x-forwarded-proto": "https" } });
+  assert.equal(own.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(own.headers.get("x-frame-options"), "SAMEORIGIN");
+  assert.equal(own.headers.get("referrer-policy"), "no-referrer");
+  assert.match(own.headers.get("strict-transport-security") || "", /max-age=31536000/);
+  await own.text();
+  const plain = await site.get("/");
+  assert.equal(plain.headers.get("strict-transport-security"), null);
+  await plain.text();
+});
