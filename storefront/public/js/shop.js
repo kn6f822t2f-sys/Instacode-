@@ -24,3 +24,7 @@ export async function api(path, { method = "GET", body } = {}) {
   if (!r.ok) throw Object.assign(new Error(j.error || t("Verbindung fehlgeschlagen. Bitte versuch es erneut.")), { status: r.status, data: j });
   return j;
 }
+
+// Ereignis für Statistik und Werbemessung melden. Wer zählt (und ob überhaupt), entscheidet track.js anhand der Einwilligung.
+// Namen: view_item, add_to_cart, remove_from_cart, view_cart, begin_checkout, add_payment_info, purchase, search, login, sign_up.
+export const ev = (name, data = {}) => dispatchEvent(new CustomEvent("ic:ev", { detail: { name, ...data } }));

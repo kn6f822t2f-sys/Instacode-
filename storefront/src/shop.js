@@ -45,3 +45,26 @@ export function getShopDict(lang) {
 }
 
 export const getProductText = id => getJSON(`/api/product/${encodeURIComponent(id)}`).catch(() => ({}));
+
+// Anfrage im Namen eines Besuchers (Konto, Bestellung): reicht dessen Anmeldung (Cookie), Adresse und Sprache an den
+// Shop-Server weiter und speichert nichts zwischen. Liefert { status, ok, data, setCookie }.
+// Für Seiten, die schon beim Rendern wissen müssen, wer angemeldet ist oder wie es um eine Bestellung steht.
+export async function shopFetch(req, path, { method = "GET", body } = {}) {
+  if (process.env.SHOP_READONLY === "1" && method !== "GET") return { status: 403, ok: false, data: { error: "Entwicklungsmodus: Schreibende Anfragen sind gesperrt." }, setCookie: [] };
+  const h = req.headers, headers = {
+    host: SHOP_HOST, "x-ic": "1", accept: "application/json",
+    "x-forwarded-proto": h["x-forwarded-proto"] || "https",
+    "x-forwarded-for": h["x-forwarded-for"] || req.socket.remoteAddress || "",
+  };
+  for (const k of ["cookie", "user-agent", "accept-language"]) if (h[k]) headers[k] = h[k];
+  if (body !== undefined) headers["content-type"] = "application/json";
+  try {
+    const r = await fetch(SHOP_ORIGIN + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(TIMEOUT), redirect: "manual" });
+    let data = {};
+    try { data = await r.json(); } catch {}
+    return { status: r.status, ok: r.ok, data, setCookie: r.headers.getSetCookie?.() || [] };
+  } catch (err) {
+    console.error("[shop]", method, path, err.message);
+    return { status: 502, ok: false, data: { error: "Der Shop-Server antwortet gerade nicht." }, setCookie: [] };
+  }
+}

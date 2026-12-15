@@ -1,6 +1,6 @@
 // Produktseite: Betrag und Anzahl wählen, Bon neu rechnen, in den Warenkorb legen.
 import { cart, toast } from "./cart.js";
-import { boot, money, feeCents, t } from "./shop.js";
+import { boot, money, feeCents, t, ev } from "./shop.js";
 
 const root = document.querySelector("[data-product]"), form = document.querySelector("[data-buy]");
 if (root && form) {
@@ -24,7 +24,7 @@ if (root && form) {
   form.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { qty.value = Math.min(10, Math.max(1, count() + +b.dataset.step)); render(); }));
   qty.addEventListener("blur", () => { qty.value = count(); });
 
-  const put = () => { const a = amount(); if (a == null) return false; cart.add({ id: P.id, a: +a, q: count() }); return true; };
+  const put = () => { const a = amount(); if (a == null) return false; cart.add({ id: P.id, a: +a, q: count() }); ev("add_to_cart", { id: P.id, a: +a, q: count() }); return true; };
   form.addEventListener("submit", e => {
     e.preventDefault();
     if (!put()) return;
