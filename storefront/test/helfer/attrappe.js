@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 const fx = name => readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8");
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
-export async function startShop() {
+// extra(req, url, send, body, res): eigene Antworten einer Prüfung; gibt true zurück, wenn die Anfrage damit erledigt ist.
+export async function startShop(extra = null) {
   const seen = [];
   const json = { "/api/catalog": fx("catalog.json"), "/api/config": fx("config.json"), "/api/stock": fx("stock.json"), "/api/trends": fx("trends.json") };
   const server = http.createServer((req, res) => {
@@ -19,6 +20,7 @@ export async function startShop() {
     req.on("end", () => {
       seen.push({ method: req.method, path: url.pathname, search: url.search, headers: req.headers, body });
       const send = (status, type, text) => { res.writeHead(status, { "content-type": type }); res.end(text); };
+      if (extra && extra(req, url, send, body, res)) return;
       if (req.method !== "GET") return send(200, "application/json", JSON.stringify({ ok: true, echo: body }));
       if (json[url.pathname]) return send(200, "application/json", json[url.pathname]);
       if (url.pathname === "/api/i18n/en") return send(200, "application/json", JSON.stringify({ d: { "Start": "Home" } }));

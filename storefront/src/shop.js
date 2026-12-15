@@ -36,6 +36,7 @@ export const getCatalogRaw = cached("/api/catalog", 5 * MIN);
 export const getConfig = cached("/api/config", 1 * MIN);
 export const getStock = cached("/api/stock", 1 * MIN, { soldout: {} });
 export const getTrends = cached("/api/trends", 10 * MIN, {});
+export const getAboPlans = cached("/api/abo/plans", 5 * MIN, { plans: [] });
 
 const dicts = new Map();
 // Wörterbuch des Shop-Servers je Sprache (deutscher Text → Übersetzung) als zweite Quelle hinter den eigenen Dateien.

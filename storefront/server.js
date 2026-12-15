@@ -54,7 +54,8 @@ const send = view => async (req, res, next) => {
     if (out == null) return next("route");
     // Wer eine Sprache über ?hl= wählt, behält sie auf diesem Gerät.
     if (ctx.explicit) res.cookie("hl", ctx.lang, { maxAge: 365 * 864e5, sameSite: "lax", secure: req.secure, path: "/" });
-    res.set({ "content-language": ctx.lang, "cache-control": "private, no-cache", vary: "Cookie, Accept-Language" });
+    // Seiten mit persönlichen Daten oder Codes (ctx.noStore) darf der Browser gar nicht aufbewahren.
+    res.set({ "content-language": ctx.lang, "cache-control": ctx.noStore ? "no-store" : "private, no-cache", vary: "Cookie, Accept-Language" });
     compress(req, res, () => res.status(ctx.status || 200).type("html").send(out));
   } catch (err) { next(err); }
 };
