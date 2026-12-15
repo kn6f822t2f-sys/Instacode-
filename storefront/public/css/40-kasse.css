@@ -1,0 +1,143 @@
+/* Warenkorb und Kasse. Das Bild: die Kasse am Kiosk. Artikel liegen als kleine Karten auf dem Band, die Rechnung ist der Bon. */
+.ck [hidden]{display:none!important}
+.ck-notes{display:grid;gap:10px;margin-top:14px}
+.ck-notes:empty{display:none}
+.ck-loading{display:flex;align-items:center;gap:12px;margin-top:22px;font-weight:600}
+.ck-loading .spin{flex:none;width:22px;height:22px}
+.ck-err{margin-top:14px;font-size:15.5px}
+.ck-err .link{color:var(--ink)}
+.ck-fine{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:13.5px;line-height:1.4;color:var(--ink-2)}
+.ck-fine .i{width:18px;height:18px;margin-top:1px}
+.ck-board{margin-top:34px}
+.ck-empty .buy-actions{margin-top:26px}
+
+/* Artikel im Warenkorb: Karte, Name, Betrag, darunter Anzahl und Zeilensumme */
+.ck-lines{margin-top:20px;border-top:2px solid var(--ink)}
+.ck-line{display:grid;grid-template-columns:58px minmax(0,1fr) 44px;gap:10px 14px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
+.ck-line:last-child{border-bottom:2px solid var(--ink)}
+.ck-line-card{grid-row:1 / span 2;display:block;text-decoration:none}
+.ck-line-card .card{width:100%;border-radius:6px;box-shadow:0 0 0 1px rgb(27 30 122/.16),0 8px 9px -8px rgb(27 30 122/.6)}
+.ck-line-card .card-hole{top:4px;width:14px;height:5px;margin-left:-7px;border-radius:3px}
+.ck-line-card .card-hole::after{top:-2px;width:6px;height:8px;margin-left:-3px;border-radius:3px}
+.ck-line-card .card-plat{display:none}
+.ck-line-main{display:grid;gap:3px;justify-items:start;min-width:0;padding-top:1px}
+.ck-line-name{font-weight:700;font-size:17px;line-height:1.2;text-decoration:none;overflow-wrap:anywhere}
+.ck-line-sub{font-size:14px;line-height:1.35;color:var(--ink-2);overflow-wrap:anywhere}
+.ck-line-rm{display:grid;place-items:center;width:44px;height:44px;margin-block-start:-9px;margin-inline-end:-10px;justify-self:end;border:0;border-radius:12px;background:none;color:var(--ink-2);-webkit-tap-highlight-color:transparent}
+.ck-line-rm:active{background:var(--board)}
+.ck-line-rm .i{width:22px;height:22px}
+.ck-line .stepper{grid-column:2;grid-row:2;justify-self:start}
+.ck-line .stepper button[disabled]{opacity:.35}
+.ck-line-sum{grid-column:2 / -1;grid-row:2;justify-self:end;align-self:center;font:800 26px/1 var(--f-cond);letter-spacing:.005em;white-space:nowrap}
+.ck-line.is-sold .card{filter:grayscale(1);opacity:.6}
+.ck-line.is-sold .ck-line-sum{color:var(--ink-2);text-decoration:line-through}
+
+/* Aktionscode und Gutschein */
+.ck-code{margin-top:22px}
+.ck-code-d{border:2px solid var(--ink);border-radius:13px;background:var(--paper)}
+.ck-code-d summary{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;gap:10px;align-items:center;min-height:54px;padding:0 14px;font-weight:700;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.ck-code-d summary::-webkit-details-marker{display:none}
+.ck-code-d summary .i:last-child{transition:transform .15s}
+.ck-code-d[open] summary .i:last-child{transform:rotate(180deg)}
+.ck-code-f{padding:2px 14px 14px}
+.ck-inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.ck-inline .btn{min-height:54px}
+.ck-inline .input{font:700 26px/1 var(--f-dot);letter-spacing:.07em;text-transform:uppercase}
+.ck-code-on{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 6px 10px 14px;border:2px dashed var(--ink);border-radius:13px;background:var(--marker)}
+.ck-code-on p{display:grid;gap:2px;min-width:0}
+.ck-code-on b{font:700 26px/1 var(--f-dot);letter-spacing:.06em;overflow-wrap:anywhere}
+.ck-code-on span{font-size:14px;font-weight:600}
+
+/* Bon */
+.ck-bon{margin-top:22px}
+.ck-bon .bon-row>span{min-width:0;overflow-wrap:anywhere}
+.ck-bon-sub{display:block;font-size:13.5px;line-height:1.35;color:var(--ink-2)}
+.ck-bon-line{margin-top:8px;padding-top:12px;border-top:2px dashed var(--ink)}
+.ck-bon-to b{color:var(--ink);overflow-wrap:anywhere}
+
+/* Kasse */
+.ck-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-block:-10px 2px;margin-inline-start:-6px;font-weight:600;font-size:15px;text-decoration:none}
+.ck-back .i{width:20px;height:20px}
+[dir="rtl"] .ck-back .i{transform:scaleX(-1)}
+.ck-form{display:grid;gap:36px;margin-top:24px}
+.ck-step{display:grid;gap:14px;min-width:0}
+.ck-step .ck-bon{margin-top:0}
+.ck-h{display:flex;align-items:center;gap:10px;font:800 31px/1 var(--f-cond)}
+.ck-n{display:grid;place-items:center;flex:none;width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;background:var(--marker);font:800 20px/1 var(--f-cond)}
+.ck-mailok{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:58px;padding:8px 6px 8px 14px;border:2px solid var(--ok);border-radius:13px}
+.ck-mailok>.i{color:var(--ok)}
+.ck-mailok p{display:grid;min-width:0}
+.ck-mailok small{font-size:13.5px;line-height:1.2;color:var(--ink-2)}
+.ck-mailok b{overflow-wrap:anywhere;line-height:1.25}
+.ck-mailok:has(.btn[hidden]){padding-inline-end:14px}
+.ck-ev{display:grid;gap:12px;padding:14px;border:2px solid var(--ink);border-radius:13px;background:var(--board)}
+.ck-ev-t{display:flex;gap:10px;font-weight:600;font-size:15px}
+.ck-ev .field{gap:10px}
+.ck-linkbtn{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;text-decoration:underline}
+.ck-opt{border-block:1px solid var(--line)}
+.ck-opt summary{display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:12px;align-items:center;min-height:58px;padding:8px 0;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.ck-opt summary::-webkit-details-marker{display:none}
+.ck-opt summary b{display:block;font-size:15.5px}
+.ck-opt summary small{display:block;font-size:13.5px;color:var(--ink-2)}
+.ck-opt summary .i{transition:transform .15s}
+.ck-opt[open] summary .i{transform:rotate(180deg)}
+.ck-opt-b{padding:4px 0 18px}
+.ck-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+
+/* Zahlungsarten: eine Liste, die gewählte Zeile ist markiert */
+.ck-pms{display:grid;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--paper)}
+.ck-pm{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:6px 12px;align-items:center;min-height:62px;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ck-pm+.ck-pm{border-top:1px solid var(--line)}
+.ck-pm:has(input:checked){background:var(--marker)}
+.ck-pm:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:-5px}
+.ck-pm input{display:grid;place-items:center;width:26px;height:26px;margin:0;appearance:none;-webkit-appearance:none;border:2px solid var(--ink);border-radius:50%;background:var(--paper)}
+.ck-pm input:focus-visible{outline:0;box-shadow:none}
+.ck-pm input:checked::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.ck-pm-t{display:grid;gap:1px;min-width:0}
+.ck-pm-t b{font-weight:700;font-size:16.5px;line-height:1.25}
+.ck-pm-t small{font-size:13.5px;line-height:1.3;color:var(--ink-2)}
+.ck-pm:has(input:checked) .ck-pm-t small{color:var(--ink)}
+.ck-pm-t .ck-pm-warn{font-weight:700;color:var(--ink)}
+.ck-pm-marks{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.ck-pm.is-many .ck-pm-marks{grid-column:2 / -1;justify-content:flex-start}
+.ck-mark{display:grid;place-items:center;height:30px;min-width:46px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.ck-mark img{width:auto;height:auto;max-width:38px;max-height:20px}
+.ck-mark-t{font:800 15px/1 var(--f-cond);letter-spacing:.02em;white-space:nowrap}
+
+/* Zustimmung und Bestellknopf */
+.ck-edit{margin-top:-2px;font-size:15px}
+.ck-order{display:grid;gap:14px}
+.ck-order .ck-err,.ck-order .ck-fine{margin-top:0}
+.ck-consent{padding:12px;border:2px solid var(--line);border-radius:13px;cursor:pointer}
+.ck-consent a{font-weight:600;text-underline-offset:3px}
+.ck-consent.is-bad{border-color:var(--stamp)}
+.ck-paybtn{min-height:60px;font-size:18px}
+.ck-help{font-size:14px;color:var(--ink-2)}
+
+/* Blatt mit dem Zahlungsfeld. Nicht „modal“ geöffnet (siehe pay-sheet.js), deshalb hier selbst über die Seite gelegt. */
+.ck-lock{overflow:hidden}
+.ck-shade{position:fixed;inset:0;z-index:40;background:rgba(27,30,122,.45)}
+.ck-sheet[open]{position:fixed;inset:auto 0 0;z-index:41;margin:0 auto}
+.ck-sheet-b{display:grid;gap:14px}
+.ck-sheet-b .ck-loading,.ck-sheet-b .ck-err,.ck-sheet-b .ck-fine{margin-top:0}
+.ck-sheet-sum{margin-top:0;padding:16px 16px 18px}
+.ck-sheet-sum .bon-sum{margin-top:0;padding-top:0;border-top:0}
+.ck-to{display:flex;gap:8px;align-items:flex-start;font-size:15px}
+.ck-to .i{width:20px;height:20px;margin-top:1px}
+.ck-to b{overflow-wrap:anywhere}
+.ck-pe:empty{display:none}
+.ck-pe{min-height:60px}
+
+@media (max-width:359px){
+  .ck-two{grid-template-columns:minmax(0,1fr)}
+  .ck-line{grid-template-columns:50px minmax(0,1fr) 44px;column-gap:12px}
+  .ck-h{font-size:28px}
+}
+@media (min-width:800px){
+  .ck-sheet[open]{inset:0;margin:auto;height:fit-content}
+}
+@media (min-width:900px){
+  .ck-page,.ck-full,.ck-empty,.ck-wait{padding-top:36px}
+  .ck-line{grid-template-columns:72px minmax(0,1fr) 44px;column-gap:18px}
+  .ck-line-name{font-size:19px}
+}

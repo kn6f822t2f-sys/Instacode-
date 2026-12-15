@@ -26,7 +26,13 @@ export const cart = {
   remove(k) { this.setQty(k, 0); },
   clear() { const s = read(); s.cart = []; write(s); },
   patch(obj) { write({ ...read(), ...obj }); },
+  // Ganze Liste ersetzen (Aufräumen: Artikel, die es nicht mehr gibt).
+  replace(list) { const s = read(); s.cart = list; write(s); },
 };
+
+// Gutschein-Link wie bisher: /marke/…?code=CODE trägt den Code selbst ein. Nur auf Seiten des Sortiments und der Kasse,
+// damit Seiten mit eigenem ?code= (Anmeldung) unberührt bleiben. Das Skript dafür lädt nur, wenn ein Code in der Adresse steht.
+if (/[?&]code=/.test(location.search) && /^\/($|marke\/|kategorie|marken|neu|suche|aufladen|warenkorb|kasse)/.test(location.pathname)) import("./pay-code.js").then(m => m.codeFromLink()).catch(() => {});
 
 export const toast = (text, link) => {
   const el = document.getElementById("toast");

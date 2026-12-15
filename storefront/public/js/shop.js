@@ -17,12 +17,16 @@ export function feeCents(itemsCents) {
 const dict = (() => { try { return JSON.parse(document.getElementById("texte").textContent); } catch { return {}; } })();
 export const t = (s, ...args) => (dict[s] || s).replace(/\{(\d+)\}/g, (m, i) => args[i] ?? m);
 
+// Anfrage an den Shop-Server. Wirft bei jedem Fehler einen Error mit einem Satz für den Kunden, dazu status (0 = keine
+// Verbindung, dann auch network: true) und data (Antwort des Servers, z. B. der neue Betrag bei 409).
 export async function api(path, { method = "GET", body } = {}) {
-  const r = await fetch("/api" + path, { method, headers: { "Content-Type": "application/json", "X-IC": "1" }, body: body ? JSON.stringify(body) : undefined, credentials: "same-origin" });
+  let r;
+  try { r = await fetch("/api" + path, { method, headers: { "Content-Type": "application/json", "X-IC": "1" }, body: body ? JSON.stringify(body) : undefined, credentials: "same-origin" }); }
+  catch { throw Object.assign(new Error(t("Verbindung fehlgeschlagen. Bitte versuch es erneut.")), { status: 0, network: true, data: {} }); }
   let j = {};
   try { j = await r.json(); } catch {}
-  if (!r.ok) throw Object.assign(new Error(j.error || t("Verbindung fehlgeschlagen. Bitte versuch es erneut.")), { status: r.status, data: j });
-  return j;
+  if (!r.ok) throw Object.assign(new Error((j && j.error) || (r.status === 429 ? t("Zu viele Versuche. Bitte warte ein paar Minuten.") : t("Verbindung fehlgeschlagen. Bitte versuch es erneut."))), { status: r.status, data: j || {} });
+  return j || {};
 }
 
 // Ereignis für Statistik und Werbemessung melden. Wer zählt (und ob überhaupt), entscheidet track.js anhand der Einwilligung.
