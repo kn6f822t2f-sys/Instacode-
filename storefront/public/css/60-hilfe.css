@@ -1,0 +1,68 @@
+/* Hilfe (/hilfe) und Rechtstexte (/agb, /widerruf, /datenschutz, /preise, /impressum). Bausteine: .page, .prose, .faq,
+   .chips, .rows. Hier nur, was die beiden Seiten zusätzlich brauchen. */
+
+/* ---- Hilfe ---- */
+.hp-search{display:grid;gap:6px;margin-top:22px}
+.hp-field{position:relative}
+.hp-field > .i{position:absolute;inset-inline-start:14px;top:15px;pointer-events:none}
+.hp-field .input{padding-inline:46px 52px}
+.hp-field .input::-webkit-search-cancel-button{display:none}
+.hp-x{position:absolute;inset-inline-end:5px;top:5px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:none}
+.hp-x:active{background:var(--board)}
+.hp-search noscript .btn{margin-top:4px;justify-self:start}
+.hp-topics{margin-top:16px}
+.hp-topics .chip{min-height:44px}
+.hp-list{margin-top:8px}
+.hp-group{margin-top:26px;scroll-margin-top:76px}
+.hp-group-h{font:800 30px/1 var(--f-cond);margin-bottom:8px;text-wrap:balance}
+.hp-group .faq summary{font-size:16.5px;line-height:1.3}
+.hp-none{display:grid;gap:14px;justify-items:start;margin-top:26px;padding:16px;border:2px dashed var(--ink);border-radius:13px}
+.hp-contact{margin-top:40px}
+.hp-contact > p{color:var(--ink-2);margin-bottom:12px;max-width:46ch}
+.hp-contact .rowlink-sub{overflow-wrap:anywhere}
+.hp-legal{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:28px;font-size:15px}
+.hp-legal a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:3px}
+
+/* ---- Rechtstexte ---- */
+.lgl-head{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+/* „Geschäftsbedingungen“ passt bei 320 px nicht in 46 px Schrift: kleiner und notfalls trennen */
+.lgl .page-title{font-size:clamp(34px,12.5vw,46px);hyphens:auto;overflow-wrap:break-word}
+.lgl-stand{color:var(--ink-2);font-size:15px}
+.lgl-note{margin-bottom:6px}
+.lgl-note .i{flex:none}
+.lgl-docs{margin-top:8px}
+.lgl-docs .chip{min-height:44px}
+.lgl-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}
+.lgl-toc{border:2px solid var(--ink);border-radius:13px;background:var(--board)}
+.lgl-toc-h{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 14px 0 16px;font:800 24px/1 var(--f-cond);cursor:pointer;list-style:none}
+.lgl-toc-h::-webkit-details-marker{display:none}
+.lgl-toc-h .i{transition:transform .15s}
+.lgl-toc details[open] .lgl-toc-h .i{transform:rotate(180deg)}
+.lgl-toc ol{list-style:decimal;padding:0 16px 10px 38px;font-size:15px}
+.lgl-toc a{display:flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:3px}
+.lgl-doc{overflow-wrap:break-word;hyphens:auto}
+.lgl-doc h2{scroll-margin-top:76px}
+.lgl-doc h2:focus{outline:0}
+.lgl-doc h2:first-child{margin-top:18px}
+.lgl-doc li{margin-bottom:8px}
+.lgl-muted{color:var(--ink-2)}
+.lgl-form{padding:14px 16px;border:2px dashed var(--ink);border-radius:13px;line-height:1.9}
+.lgl-lnk{display:inline;padding:0;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lgl-impressum .lgl-doc{font-size:17px}
+.lgl-print{margin-top:26px}
+
+@media (min-width:900px){
+  .lgl-grid{grid-template-columns:230px minmax(0,1fr);gap:40px;align-items:start}
+  .lgl-toc{position:sticky;top:86px;max-height:calc(100dvh - 110px);overflow:auto}
+}
+
+/* Drucken: nur der Text, ohne Kopf, Fuß, Umschalter und Inhaltsverzeichnis */
+@media print{
+  .p-legal .top,.p-legal .foot,.p-legal .crumbs,.p-legal .skip,.p-legal .lgl-docs,.p-legal .lgl-toc,.p-legal .lgl-print,.p-legal .toast{display:none!important}
+  .p-legal .page{max-width:none;padding:0}
+  .p-legal .lgl-grid{display:block}
+  .p-legal .prose{max-width:none;font-size:11pt;line-height:1.45}
+  .p-legal .prose h2{font-size:16pt;break-after:avoid}
+  .p-legal .note{border:1px solid #000;background:none}
+  .p-legal .prose a[href^="mailto:"]{text-decoration:none}
+}
