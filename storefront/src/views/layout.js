@@ -61,6 +61,7 @@ ${Object.keys(LANGS).map(l => html`<link rel="alternate" hreflang="${l}" href="$
 <link rel="preload" href="/_/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/_/fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/_/${ASSET_V}/app.css">
+<noscript><style>.ck-loading,.ac-wish-wait{display:none!important}</style></noscript>
 <script type="application/ld+json">${json(organization(cfg))}</script>
 ${jsonld.map(j => html`<script type="application/ld+json">${json(j)}</script>`)}
 <script type="application/json" id="boot">${json(boot)}</script>

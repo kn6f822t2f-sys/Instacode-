@@ -12,7 +12,10 @@ if (id && qs.get("k")) cart.patch({ aboKeys: { ...(cart.state().aboKeys || {}), 
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-copy]");
   if (!b) return;
-  toast(await copyText(b.dataset.copy) ? t("Code kopiert") : t("Kopieren hat nicht geklappt. Der Code ist markiert: lange drücken und „Kopieren“ wählen."));
+  if (await copyText(b.dataset.copy)) return toast(t("Code kopiert"));
+  const val = b.closest(".code")?.querySelector(".code-val"), sel = getSelection();
+  if (val && sel) { const r = document.createRange(); r.selectNodeContents(val); sel.removeAllRanges(); sel.addRange(r); }
+  toast(val ? t("Kopieren hat nicht geklappt. Der Code ist markiert: lange drücken und „Kopieren“ wählen.") : t("Kopieren hat nicht geklappt. Bitte markier den Code und kopier ihn von Hand."));
 });
 
 let tries = 0, timer = 0;

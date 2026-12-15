@@ -5,7 +5,8 @@ export const busy = (btn, on) => { if (!btn) return; btn.classList.toggle("is-bu
 
 // Fehlertext unter einem Feld zeigen (oder mit "" wieder entfernen). Das Feld braucht aria-describedby auf ein .err-Element.
 export function fieldError(input, text) {
-  const box = document.getElementById(input.getAttribute("aria-describedby") || "");
+  const ids = (input.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+  const box = ids.map(id => document.getElementById(id)).find(el => el && el.classList.contains("err")) || document.getElementById(ids[0] || "");
   if (text) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
   if (box) box.textContent = text || "";
   if (text) input.focus();

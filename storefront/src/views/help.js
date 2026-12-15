@@ -130,7 +130,7 @@ ${crumbs(t, [[t("Start"), "/"], [t("Hilfe")]])}
     </ul>
   </section>
 
-  <nav class="hp-legal" aria-label="${t("Rechtliches")}">
+  <nav class="hp-legal" aria-label="${t("Rechtstexte")}">
     <a href="/agb">${t("AGB")}</a>
     <a href="/widerruf">${t("Widerrufsbelehrung")}</a>
     <a href="/datenschutz">${t("Datenschutz")}</a>

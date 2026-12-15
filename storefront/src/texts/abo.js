@@ -10,6 +10,7 @@ export default [
   "Das hat gerade nicht geklappt. Bitte versuch es noch einmal.",
   "Code kopiert",
   "Kopieren hat nicht geklappt. Der Code ist markiert: lange drücken und „Kopieren“ wählen.",
+  "Kopieren hat nicht geklappt. Bitte markier den Code und kopier ihn von Hand.",
   "{0} Uhr",
   "Außerordentliche Kündigung",
   "Ordentliche Kündigung",

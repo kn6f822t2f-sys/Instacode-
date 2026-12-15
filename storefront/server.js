@@ -69,7 +69,7 @@ app.use(proxy);
 
 // Fehler beim Rendern: lieber die bisherige Seite des Shop-Servers zeigen als eine Fehlerseite.
 app.use((err, req, res, next) => {
-  console.error("[seite]", req.method, req.url, err);
+  console.error("[seite]", req.method, req.path, err);
   if (res.headersSent) return res.destroy();
   proxy(req, res);
 });

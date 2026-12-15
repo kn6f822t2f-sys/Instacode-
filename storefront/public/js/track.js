@@ -100,7 +100,7 @@ function gLoad() {
   if (wm && T.gads && !G.ad) { gtag("config", T.gads, { send_page_view: false }); G.ad = 1; }
   return fresh;
 }
-function gPage() { if (G.ga) gtag("event", "page_view", { page_location: location.href, page_title: document.title }); }
+function gPage() { if (G.ga) gtag("event", "page_view", { page_location: location.origin + location.pathname, page_title: document.title }); }
 function gEvent(k) {
   if (!G.ga) return;
   const id = (location.pathname.match(/^\/marke\/([\w-]+)/) || [])[1];

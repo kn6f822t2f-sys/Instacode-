@@ -9,6 +9,12 @@ import { busy } from "./ui.js";
 import { BANK_PM, pmName } from "./pay-rechnen.js";
 import { euro, rememberOrder, orderUrl } from "./pay-korb.js";
 
+// Technische Fehler der Zahlung an das Protokoll des Shops (track.js schickt sie an /api/xlog). Hinweise an Kunden
+// (Preis geändert, ausverkauft, bitte bestätigen …) sind keine Fehler und gehen nicht mit.
+export const xlog = (step, w, x) => {
+  if (!x || /Bitte|verfügbar|ausverkauft|nur noch|geändert/.test(String(x.message || ""))) return;
+  dispatchEvent(new CustomEvent("ic:xlog", { detail: { step, w: w || "", error: x } }));
+};
 const XFAIL = "Die Zahlung hat nicht geklappt. Bitte versuch es noch einmal oder nimm eine andere Zahlungsart.";
 // Meldungen von Stripe zur Karte sind schon für Kunden geschrieben (und übersetzt), alles andere bekommt den festen Satz.
 export const payMsg = e => (e && (e.type === "card_error" || e.type === "validation_error") && e.message ? e.message : t(XFAIL));
@@ -151,7 +157,7 @@ export function paySheet(dialog, opt) {
 async function mount(st) {
   const { body, opt, $ } = st, box = $("[data-pe]");
   // Lädt das Zahlungsfeld nicht, geht es wie bisher zur Zahlungsseite von Stripe.
-  const hosted = why => { if (PS !== st) return; closeSheet(true); opt.onHosted && opt.onHosted(why); };
+  const hosted = why => { if (PS !== st) return; xlog("fenster-laden", body.pm, why); closeSheet(true); opt.onHosted && opt.onHosted(why); };
   try {
     const stripe = await loadStripe(opt.pk);
     if (PS !== st) return;
@@ -174,13 +180,13 @@ async function pay() {
   const st = PS;
   if (!st || st.busy || !st.elements) return;   // zweiter Tipp während der Zahlung: nichts tun
   const { $, body, opt } = st, btn = $("[data-sheet-pay]"), err = $("[data-sheet-err]");
-  const fail = text => { st.busy = false; if (PS !== st) return; busy(btn, false); err.textContent = text || ""; if (text) err.focus({ preventScroll: false }); };
+  const fail = (text, x) => { st.busy = false; if (x) xlog("fenster", body.pm, x); if (PS !== st) return; busy(btn, false); err.textContent = text || ""; if (text) err.focus({ preventScroll: false }); };
   err.textContent = "";
   st.busy = true; busy(btn, true);
   try {
     // Unvollständige Eingaben zeigt das Zahlungsfeld selbst an.
     const { error } = await st.elements.submit();
-    if (error) return fail(error.type === "validation_error" ? "" : error.message || t(XFAIL));
+    if (error) return fail(error.type === "validation_error" ? "" : error.message || t(XFAIL), error.type === "validation_error" ? null : error);
     // Bestellung und Zahlungsabsicht. Ein zweiter Versuch mit gleichem Inhalt nutzt dieselbe (keine doppelte Bestellung).
     const sig = JSON.stringify(body);
     let r = kept && kept.sig === sig ? kept.r : null;
@@ -189,9 +195,9 @@ async function pay() {
       catch (x) {
         // Keine Verbindung oder zu viele Versuche: hier bleiben und noch einmal versuchen können. Alles andere
         // (Preis geändert, ausverkauft, Code ungültig, E-Mail unbestätigt) betrifft die Bestellung: zurück zur Kasse.
-        if (x.network) return fail(t(NET_MSG));
+        if (x.network) return fail(t(NET_MSG), x);
         if (x.status === 429) return fail(t(x.message));
-        if (x.status >= 500) return fail(t(SRV_MSG));
+        if (x.status >= 500) return fail(t(SRV_MSG), x);
         st.busy = false; closeSheet(true); opt.onRefuse && opt.onRefuse(x);
         return;
       }
@@ -205,10 +211,10 @@ async function pay() {
     });
     if (res.error) {
       if (res.error.type === "invalid_request_error") kept = null;   // diese Zahlungsabsicht ist verbraucht: nächster Versuch legt eine neue an
-      return fail(payMsg(res.error));
+      return fail(payMsg(res.error), res.error);
     }
     takeLeft();
     kept = null;
     opt.onDone ? opt.onDone(r) : (location.href = orderUrl(r));
-  } catch { fail(t(XFAIL)); }
+  } catch (x) { fail(t(XFAIL), x || new Error("unbekannt")); }
 }

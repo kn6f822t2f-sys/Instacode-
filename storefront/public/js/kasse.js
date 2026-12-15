@@ -7,7 +7,7 @@ import { EMAIL_RE, klarnaOk, normEmail, orderItems, pmFine, promoCode } from "./
 import { fetchQuote, fieldBad, fieldClear, lastOrder, note, orderUrl, paintBon, sumsOf, syncCart } from "./pay-korb.js";
 import { removeCode } from "./pay-code.js";
 import { busy } from "./ui.js";
-import { NET_MSG, SRV_MSG, closeSheet, payDirect, payHosted, paySheet, sheetOpen, takeLeft } from "./pay-sheet.js";
+import { NET_MSG, SRV_MSG, closeSheet, payDirect, payHosted, paySheet, sheetOpen, takeLeft, xlog } from "./pay-sheet.js";
 
 const root = document.querySelector("[data-kasse]");
 if (root) {
@@ -244,10 +244,10 @@ if (root) {
     const body = { items: orderItems(lines), email, promo: promoCode(cart.state()), consent: true, pm, expect: total, name: [w.first, w.last].filter(Boolean).join(" ") || undefined, country: w.country || undefined };
     if (!told.has(pm)) { told.add(pm); ev("add_payment_info", { method: pm, value: total / 100, currency: "EUR" }); }
 
-    const hosted = async () => { try { await payHosted(body); } catch (x) { unlock(); refused(x); } };
+    const hosted = async () => { try { await payHosted(body); } catch (x) { unlock(); xlog("kasse-einfach", pm, x); refused(x); } };
     if (!D.sheet) return hosted();
     if ((D.direct || []).includes(pm)) {
-      try { await payDirect(body, D.pk); } catch (x) { unlock(); refused(x); }
+      try { await payDirect(body, D.pk); } catch (x) { unlock(); xlog("kasse-direkt", pm, x); refused(x); }
       return;
     }
     paySheet(dialog, {

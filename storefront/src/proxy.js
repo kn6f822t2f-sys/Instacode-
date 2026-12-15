@@ -42,7 +42,7 @@ export function proxy(req, res) {
   });
   up.setTimeout(120e3, () => up.destroy(new Error("Zeitüberschreitung")));
   up.on("error", err => {
-    console.error("[proxy]", req.method, req.url, err.message);
+    console.error("[proxy]", req.method, String(req.url).replace(/([?&](?:k|key|token|t)=)[^&]*/gi, "$1…"), err.message);
     if (res.headersSent) return res.destroy();
     res.writeHead(502, { "content-type": "application/json; charset=utf-8" });
     res.end(JSON.stringify({ error: "Der Shop ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal." }));
