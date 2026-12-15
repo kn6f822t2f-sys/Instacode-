@@ -65,7 +65,7 @@ ${subs.length > 1 ? html`<nav class="chips chips-scroll" aria-label="${t("Bereic
   ${subs.map(s => html`<a class="chip" href="/kategorie/${s.id}"${sub && sub.id === s.id ? raw(' aria-current="true"') : ""}>${t(s.name)}</a>`)}
 </nav>` : ""}
 <div class="board board-list">
-  <div class="lbar"><p class="lbar-n">${all.length === 1 ? t("1 Karte") : t("{0} Karten", t.num(all.length))}</p>${sortForm(t, path, sort)}</div>
+  <div class="lbar"><p class="lbar-n">${id === "keys" ? t("{0} Spiele", t.num(all.length)) : all.length === 1 ? t("1 Karte") : t("{0} Karten", t.num(all.length))}</p>${sortForm(t, path, sort)}</div>
   ${shelf(ctx, list, { base, pageNo })}
 </div>`;
   return page(ctx, {

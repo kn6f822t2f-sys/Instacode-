@@ -13,7 +13,15 @@ const agent = new lib.Agent({ keepAlive: true, maxSockets: 64 });
 // Kopfzeilen, die nur für eine einzelne Verbindung gelten und nicht weitergereicht werden.
 const HOP = new Set(["connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailer", "transfer-encoding", "upgrade", "host"]);
 
+// Entwicklung: SHOP_READONLY=1 lässt nur lesende Anfragen durch. So kann beim Ausprobieren nichts im echten Shop
+// landen (keine Bestellung, keine E-Mail, kein Zähler).
+const READONLY = process.env.SHOP_READONLY === "1";
+
 export function proxy(req, res) {
+  if (READONLY && req.method !== "GET" && req.method !== "HEAD") {
+    res.writeHead(403, { "content-type": "application/json; charset=utf-8" });
+    return res.end(JSON.stringify({ error: "Entwicklungsmodus: Schreibende Anfragen an den Shop-Server sind gesperrt (SHOP_READONLY=1)." }));
+  }
   const headers = {};
   for (const [k, v] of Object.entries(req.headers)) if (!HOP.has(k)) headers[k] = v;
   headers.host = SHOP_HOST;
