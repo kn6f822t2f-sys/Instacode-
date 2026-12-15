@@ -13,6 +13,8 @@ const XFAIL = "Die Zahlung hat nicht geklappt. Bitte versuch es noch einmal oder
 // Meldungen von Stripe zur Karte sind schon für Kunden geschrieben (und übersetzt), alles andere bekommt den festen Satz.
 export const payMsg = e => (e && (e.type === "card_error" || e.type === "validation_error") && e.message ? e.message : t(XFAIL));
 export const NET_MSG = "Keine Verbindung. Es wurde nichts bestellt und nichts abgebucht. Bitte prüf dein Netz und versuch es noch einmal.";
+// Störung beim Shop-Server (5xx): ein eigener Satz statt der rohen Meldung des Servers.
+export const SRV_MSG = "Das hat gerade nicht geklappt. Es wurde nichts abgebucht. Bitte versuch es gleich noch einmal.";
 
 // Merken, dass es gleich zu einem Anbieter geht: Kommt jemand mit „Zurück“ wieder, sagt die Kasse, wie es um die Zahlung steht.
 const LEFT = "ck_left";
@@ -188,7 +190,8 @@ async function pay() {
         // Keine Verbindung oder zu viele Versuche: hier bleiben und noch einmal versuchen können. Alles andere
         // (Preis geändert, ausverkauft, Code ungültig, E-Mail unbestätigt) betrifft die Bestellung: zurück zur Kasse.
         if (x.network) return fail(t(NET_MSG));
-        if (x.status === 429 || x.status >= 500) return fail(x.message);
+        if (x.status === 429) return fail(t(x.message));
+        if (x.status >= 500) return fail(t(SRV_MSG));
         st.busy = false; closeSheet(true); opt.onRefuse && opt.onRefuse(x);
         return;
       }

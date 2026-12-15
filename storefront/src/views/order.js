@@ -17,6 +17,7 @@ const REVIEWS = process.env.SHOP_REVIEWS === "1";
 const LATE_AFTER = 15 * 60e3;
 
 const ID = /^[\w-]{3,40}$/;
+const ABO_ID = /^AB-[A-Z0-9]{4,16}$/i; // Vertragsnummern der Abos; Bestellungen heißen IC-…
 const STATUS = { awaiting_payment: "Warte auf Zahlung", payment_pending: "Zahlung in Bearbeitung", processing: "In Bearbeitung", delivered: "Geliefert", canceled: "Storniert", refunded: "Erstattet" };
 const REDEEM = {
   steam: ["Öffne Steam und melde dich an.", "Klicke unten links auf „Spiel hinzufügen“ und dann „Ein Produkt bei Steam aktivieren“.", "Gib den Key ein und bestätige. Das Spiel erscheint in deiner Bibliothek."],
@@ -87,10 +88,13 @@ function itemLabel({ t, cat }, p, i) {
   return t.money(a).replace(/[,.]00(?=\s|$)/, "");
 }
 
+// Liefert der Shop die meisten Bestellungen von selbst (wie im Shop: „auto“ oder „mixed“ mit Mehrheit)?
+const fastAll = cfg => { const d = cfg.deliv || { mode: "manual" }; return d.mode === "auto" || (d.mode === "mixed" && d.share >= 0.5); };
+
 // ---- Überschrift und Erklärung je Zustand ----
 function headline(ctx, o, st) {
   const { t, cat } = ctx, d = cat.config.deliv || { mode: "manual", text: "bis zu 24 Stunden" }, time = t(d.text || "bis zu 24 Stunden");
-  const fast = d.mode === "auto" || (d.mode === "mixed" && d.share >= 0.5);
+  const fast = fastAll(cat.config);
   const topups = o.items.length > 0 && o.items.every(isTopup), gifts = o.items.filter(i => i.gift_to);
   if (st.fail) return [t("Zahlung nicht abgeschlossen"), t("{0} Es wurde nichts abgebucht. Versuch es noch einmal oder nimm eine andere Zahlungsart.", st.fail.msg ? String(st.fail.msg).slice(0, 200) : t("Die Zahlung hat nicht geklappt."))];
   if (st.late) return [t("Noch keine Zahlung eingegangen"), t("Falls du die Zahlung abgebrochen hast oder sie abgelehnt wurde: Es wurde nichts abgebucht. Du kannst es gleich noch einmal versuchen.")];
@@ -124,10 +128,12 @@ function steps(ctx, o, st) {
   const { t, cat } = ctx, time = t((cat.config.deliv && cat.config.deliv.text) || "bis zu 24 Stunden");
   const open = o.status === "awaiting_payment" || o.status === "payment_pending", busy = o.status === "processing";
   const topups = o.items.length > 0 && o.items.every(isTopup);
+  // Der Shop liefert von Hand: sagen, was gerade passiert (wie in der E-Mail zur Zahlung). Liefert er meist von selbst, heißt es nur „läuft gerade“.
+  const byHand = !fastAll(cat.config) && !topups;
   const list = [
     [t("Bestellung aufgegeben"), when(t, o.created_at), 1],
     [t("Zahlung bestätigt"), open ? t("wird bestätigt") : when(t, o.paid_at), st.paid ? 1 : open ? 2 : 0],
-    [topups ? t("Guthaben wird gebucht") : o.items.some(ownItem) ? t("Codes werden vorbereitet") : t("Bestellung wird vorbereitet"), busy ? t("läuft gerade") : "", busy ? 2 : 0],
+    [topups ? t("Guthaben wird gebucht") : o.items.some(ownItem) ? t("Codes werden vorbereitet") : t("Bestellung wird vorbereitet"), !busy ? "" : byHand ? t("Wir sehen uns die Bestellung kurz an, bevor sie rausgeht.") : t("läuft gerade"), busy ? 2 : 0],
     [t("Geliefert"), o.items.some(ownItem) ? t("per E-Mail und auf dieser Seite, Lieferzeit {0}", time) : t("Lieferzeit {0}", time), 0],
   ];
   return html`<ol class="or-steps" aria-label="${t("Verlauf")}">${list.map(([name, sub, s]) => html`<li class="or-step${s === 1 ? " is-done" : s === 2 ? " is-now" : ""}"${s === 2 ? raw(' aria-current="step"') : ""}><span class="or-step-dot">${s === 1 ? icon("check") : ""}</span><span class="or-step-text"><b>${name}</b>${sub ? html`<small>${sub}</small>` : ""}</span></li>`)}</ol>`;
@@ -178,7 +184,7 @@ function codesSection(ctx, o) {
 function receipt(ctx, o, st) {
   const { t, cat } = ctx;
   const pill = st.fail || st.late ? ["pill-bad", t("Nicht bezahlt")]
-    : [{ delivered: "pill-ok", canceled: "pill-bad", refunded: "" }[o.status] ?? "pill-wait", st.known ? t(STATUS[o.status]) : o.status];
+    : [{ delivered: "pill-ok", canceled: "pill-bad", refunded: "" }[o.status] ?? "pill-wait", st.known ? t(STATUS[o.status]) : t("Stand unklar")];
   const pay = st.fail || st.late || o.status === "canceled" ? t("nicht bezahlt") : o.status === "refunded" ? t("erstattet") : st.paid ? t("bezahlt über Stripe") : t("noch offen");
   const vat = +cat.config.vat || 0;
   return html`<section class="bon or-bon" aria-labelledby="orBonH">
@@ -262,7 +268,7 @@ const accountBox = (t, o) => html`<section class="or-box" data-or-acct data-emai
     <form class="form or-acct-step" data-or-acct-form hidden novalidate>
       <div class="field">
         <label class="label" for="orCode">${t("Code aus der E-Mail")}</label>
-        <input class="input input-code" id="orCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" aria-describedby="orCodeErr" required>
+        <input class="input input-code" id="orCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="40" pattern="[0-9 ]{6,40}" placeholder="000000" aria-describedby="orCodeErr" required>
         <p class="err" id="orCodeErr" role="alert"></p>
       </div>
       <button class="btn btn-wide" type="submit">${t("Konto anlegen")}</button>
@@ -278,6 +284,9 @@ const consentBox = t => html`<section class="or-box or-consent" data-or-consent 
   <p class="or-consent-acct" data-or-consent-acct hidden>${t("Nach der Lieferung fragen wir dich einmal per E-Mail nach deiner Meinung. Das kannst du in deinem Konto abschalten.")} <a class="link" href="/konto/einstellungen">${t("Zum Konto")}</a></p>
   <label class="check" data-or-consent-ask hidden><input type="checkbox" data-or-consent-box><span><b>${t("Bewertungsanfrage per E-Mail (freiwillig)")}</b><br>${t("Ja, ihr dürft mich ein paar Tage nach der Lieferung einmal per E-Mail fragen, wie zufrieden ich war. Widerruf jederzeit über den Link in der E-Mail.")}</span></label>
 </section>`;
+
+// Codes und Schlüssel in der Adresse: nie speichern, nicht in Suchmaschinen, kein Referrer nach außen.
+const guard = (ctx, res) => { ctx.noStore = true; res.set({ "referrer-policy": "no-referrer", "x-robots-tag": "noindex, nofollow" }); };
 
 const shell = (ctx, id, inner, { title, cls = "" } = {}) => {
   const { t } = ctx;
@@ -297,6 +306,7 @@ function problemPage(ctx, id, status, user) {
     <h1 class="page-title">${t("Bestellung nicht gefunden")}</h1>
     <p class="page-lead">${t("Der Link ist unvollständig oder die Bestellung gehört zu einem Konto. Wenn du mit Konto bestellt hast, melde dich an.")}</p>
   </header>
+  ${ABO_ID.test(id) ? html`<p class="note">${icon("info")}<span>${t("{0} ist die Nummer eines Abos.", id.toUpperCase())} <a class="link" href="/abo/${id.toUpperCase()}" data-or-abo="${id.toUpperCase()}">${t("Zum Abo")}</a></span></p>` : ""}
   <ul class="facts">
     <li>${icon("mail")}<span>${t("Den Link zu deiner Bestellung findest du in unserer E-Mail zur Zahlung.")}</span></li>
     <li>${icon("user")}<span>${t("Mit Konto stehen alle Bestellungen und Codes unter „Meine Bestellungen“.")}</span></li>
@@ -327,8 +337,9 @@ const signedIn = async req => {
 };
 
 // ---- Die Seite ----
-export async function order(ctx, req) {
+export async function order(ctx, req, res) {
   const { t, cat } = ctx, id = String(req.params.id || ""), key = String(req.query.k || "").slice(0, 200);
+  guard(ctx, res);
   if (!ID.test(id)) return problemPage(ctx, id.replace(/[^\w-]/g, "").slice(0, 40) || "-", 404, null);
   const [got, user] = await Promise.all([readOrder(req, id, key), signedIn(req)]);
   if (!got.order) return problemPage(ctx, id, got.status === 404 || got.status === 400 ? 404 : 502, user);

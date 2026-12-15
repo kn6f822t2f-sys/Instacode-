@@ -1,9 +1,9 @@
 // Bestellseite: prüft die Zustände, die Kopfzeilen (nie speichern, kein Referrer), das Maskieren fremder Werte und
-// dass der Schlüssel der Bestellung weder im HTML noch im Protokoll landet. Läuft gegen einen kleinen Shop-Server im Test.
+// dass der Schlüssel der Bestellung weder im HTML noch im Protokoll landet. Läuft mit der echten Website (server.js)
+// gegen den nachgebauten Shop-Server aus test/helfer/attrappe.js.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import http from "node:http";
-import express from "express";
+import { startShop, startSite } from "./helfer/attrappe.js";
 
 const KEY = "geheimer-schluessel-4711";
 const MIN = 60e3;
@@ -25,6 +25,7 @@ const ORDERS = {
   "IC-EVIL0001": () => make("IC-EVIL0001", "delivered", [item("steam", "<b>Steam</b>", 2000, 1, { codes: ["<img src=x onerror=alert(1)>"] })], { ...done, email: "\"><script>alert(1)</script>@example.com" }),
   "IC-CANC0001": () => make("IC-CANC0001", "canceled", [item("steam", "Steam", 2000, 1)]),
   "IC-REFU0001": () => make("IC-REFU0001", "refunded", [item("steam", "Steam", 2000, 1)], paid),
+  "IC-HOLD0001": () => make("IC-HOLD0001", "on_hold", [item("steam", "Steam", 2000, 1)], paid),
 };
 const CATALOG = { products: [
   { id: "steam", name: "Steam", cat: "gaming", type: "card", amts: [10, 20, 50], px: { 10: 10, 20: 20, 50: 50 }, bg: "#171A21", fg: "#fff", region: "DE", ru: { url: "https://store.steampowered.com/account/redeemwalletcode", label: "Steam-Guthaben einlösen" } },
@@ -33,46 +34,29 @@ const CATALOG = { products: [
 ] };
 const CONFIG = { vat: 0, fee: 149, deliv: { mode: "manual", text: "bis zu 24 Stunden", share: 0 }, methods: ["card"], support: "info@instantcodes.de" };
 
-let shop, site, base, seen = [];
+// Der nachgebaute Shop-Server beantwortet Katalog, Einstellungen, Anmeldung und Bestellungen; davor läuft die echte Website.
+let shop, site;
+const USER = { id: 7, email: "konto@example.com", name: "Konto Kundin", verified: true };
 before(async () => {
-  shop = http.createServer((req, res) => {
-    const u = new URL(req.url, "http://x"), json = (code, o) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
-    seen.push(req.url);
-    if (u.pathname === "/api/catalog") return json(200, CATALOG);
-    if (u.pathname === "/api/config") return json(200, CONFIG);
-    if (u.pathname === "/api/stock") return json(200, { soldout: {} });
-    const m = /^\/api\/orders\/([^/]+)$/.exec(u.pathname);
-    if (m && m[1] === "IC-BOOM0001") return json(500, { error: "kaputt" });
-    if (m && m[1] === "IC-DEAD0001") return req.socket.destroy();
-    if (m && ORDERS[m[1]] && u.searchParams.get("k") === KEY) return json(200, { order: ORDERS[m[1]]() });
-    if (m) return json(404, { error: "Bestellung nicht gefunden." });
-    json(404, { error: "Nicht gefunden." });
+  shop = await startShop((req, url, send) => {
+    const json = (code, o) => (send(code, "application/json", JSON.stringify(o)), true);
+    if (url.pathname === "/api/catalog") return json(200, CATALOG);
+    if (url.pathname === "/api/config") return json(200, CONFIG);
+    if (url.pathname === "/api/stock") return json(200, { soldout: {} });
+    if (url.pathname === "/api/me") return json(200, { user: /ic_sess=gut/.test(req.headers.cookie || "") ? USER : null });
+    const m = /^\/api\/orders\/([^/]+)$/.exec(url.pathname);
+    if (!m) return false;
+    if (m[1] === "IC-BOOM0001") return json(500, { error: "kaputt" });
+    if (m[1] === "IC-DEAD0001") { req.socket.destroy(); return true; }
+    const mine = m[1] === "IC-ONE00001" && /ic_sess=gut/.test(req.headers.cookie || ""); // Bestellung aus dem Konto: geht ohne Schlüssel auf
+    if (ORDERS[m[1]] && (url.searchParams.get("k") === KEY || mine)) return json(200, { order: ORDERS[m[1]]() });
+    return json(404, { error: "Bestellung nicht gefunden." });
   });
-  await new Promise(ok => shop.listen(0, "127.0.0.1", ok));
-  process.env.SHOP_ORIGIN = "http://127.0.0.1:" + shop.address().port;
-  process.env.PUBLIC_BASE = "http://shop.test";
-
-  const [{ register }, { getCatalog }, { pickLang, translator }] = await Promise.all([import("../src/routes/bestellung.js"), import("../src/catalog.js"), import("../src/i18n.js")]);
-  // dieselbe Auslieferung wie in server.js
-  const send = view => async (req, res, next) => {
-    try {
-      const { lang, explicit } = pickLang(req);
-      const ctx = { req, t: await translator(lang), cat: await getCatalog(), lang, explicit, explicitLang: explicit && lang !== "de" };
-      const out = await view(ctx, req, res);
-      if (res.headersSent) return;
-      if (out == null) return next("route");
-      res.set({ "cache-control": "private, no-cache" }).status(ctx.status || 200).type("html").send(out);
-    } catch (err) { next(err); }
-  };
-  const app = express(), pages = express.Router();
-  register(pages, send);
-  app.use(pages);
-  await new Promise(ok => { site = app.listen(0, "127.0.0.1", ok); });
-  base = "http://127.0.0.1:" + site.address().port;
+  site = await startSite(shop.url);
 });
-after(() => { site.close(); shop.close(); });
+after(async () => { await site.stop(); await shop.stop(); });
 
-const get = async (path, headers = {}) => { const r = await fetch(base + path, { headers: { "accept-language": "de", ...headers } }); return { r, body: await r.text() }; };
+const get = async (path, headers = {}) => { const r = await site.get(path, { headers: { "accept-language": "de", ...headers } }); return { r, body: await r.text() }; };
 const page = id => get(`/bestellung/${id}?k=${KEY}`);
 
 test("geliefert: Codes stehen im HTML, PIN getrennt, Seite wird nie gespeichert", async () => {
@@ -83,14 +67,14 @@ test("geliefert: Codes stehen im HTML, PIN getrennt, Seite wird nie gespeichert"
   assert.match(r.headers.get("x-robots-tag"), /noindex/);
   assert.match(body, /<meta name="referrer" content="no-referrer">/);
   assert.match(body, /<meta name="robots" content="noindex,nofollow">/);
-  assert.match(body, /class="code-val" id="oc1" translate="no">AAAAA-BBBBB-CCCCC</);
-  assert.match(body, /id="oc2" translate="no">DDDDD-EEEEE-FFFFF</);
-  assert.match(body, /id="oc2p" translate="no">4711</);
+  assert.match(body, /class="code-val" id="oc1" translate="no"><bdi dir="ltr">AAAAA-BBBBB-CCCCC</);
+  assert.match(body, /id="oc2" translate="no"><bdi dir="ltr">DDDDD-EEEEE-FFFFF</);
+  assert.match(body, /id="oc2p" translate="no"><bdi dir="ltr">4711</);
   assert.match(body, /Code 1 von 2/);
   assert.match(body, /href="\/go\/steam"/);
   assert.match(body, /Öffne auf der PS5 den PlayStation Store\./);
   assert.match(body, /Der Code wurde an freund@example\.com gesendet\./);
-  assert.match(body, /Guthaben wurde auf \+49 1521 0000000 gebucht\./);
+  assert.match(body, /Guthaben wurde auf \u2066\+49 1521 0000000\u2069 gebucht\./); // Rufnummer bleibt auch auf Arabisch von links nach rechts
   assert.match(body, /Deine Codes sind da/);
   assert.match(body, /pill pill-ok">Geliefert</);
   assert.ok(!body.includes("gebucht\"]"), "Text der Aufladung ist kein Code");
@@ -124,6 +108,8 @@ test("bezahlt, wartet auf Lieferung: Lieferzeit aus den Einstellungen, kein „s
   assert.ok(!/sofort/i.test(main), "kein Sofort-Versprechen");
   assert.ok(!main.includes("code-val"), "noch keine Codes");
   assert.match(main, /aria-current="step"/);
+  assert.match(main, /Wir sehen uns die Bestellung kurz an, bevor sie rausgeht\./, "Lieferung von Hand wird erklärt");
+  assert.match(main, /per E-Mail und auf dieser Seite, Lieferzeit bis zu 24 Stunden/);
 });
 
 test("Zahlung offen, abgelehnt, zu alt, in Bearbeitung", async () => {
@@ -166,19 +152,26 @@ test("falscher Schlüssel oder unbekannte Nummer: 404 mit Wegen weiter", async (
   }
 });
 
+test("Nummer eines Abos: Hinweis mit Link zur Vertragsseite", async () => {
+  const { r, body } = await get("/bestellung/ab-1a2b3c4d");
+  assert.equal(r.status, 404);
+  assert.match(body, /AB-1A2B3C4D ist die Nummer eines Abos\./);
+  assert.match(body, /href="\/abo\/AB-1A2B3C4D" data-or-abo="AB-1A2B3C4D"/);
+  const other = await get("/bestellung/IC-GIBTSNICHT");
+  assert.ok(!other.body.includes("data-or-abo"), "kein Abo-Hinweis bei Bestellnummern");
+});
+
 test("Shop-Server antwortet nicht: 503 mit Hinweis, Schlüssel nicht im Protokoll", async () => {
-  const lines = [], orig = console.error;
-  console.error = (...a) => lines.push(a.join(" "));
-  try {
-    for (const id of ["IC-BOOM0001", "IC-DEAD0001"]) {
-      const { r, body } = await page(id);
-      assert.equal(r.status, 503, id);
-      assert.equal(r.headers.get("cache-control"), "no-store");
-      assert.match(body, /lässt sich gerade nicht laden/);
-    }
-  } finally { console.error = orig; }
-  assert.ok(lines.length >= 1, "der Ausfall wird protokolliert");
-  assert.ok(!lines.join("\n").includes(KEY), "Schlüssel im Protokoll");
+  for (const id of ["IC-BOOM0001", "IC-DEAD0001"]) {
+    const { r, body } = await page(id);
+    assert.equal(r.status, 503, id);
+    assert.equal(r.headers.get("cache-control"), "no-store");
+    assert.match(body, /lässt sich gerade nicht laden/);
+    assert.match(body, /href="\/hilfe"/);
+  }
+  assert.match(site.log(), /\[bestellung\] Abruf fehlgeschlagen/, "der Ausfall wird protokolliert");
+  assert.ok(!site.log().includes(KEY), "Schlüssel im Protokoll");
+  assert.ok(!site.log().includes("AAAAA-BBBBB"), "Code im Protokoll");
 });
 
 test("fremde Werte werden maskiert", async () => {
@@ -214,10 +207,35 @@ test("Nachsehen: gleicher Stand ohne HTML, neuer Stand mit HTML, weg ist weg", a
 });
 
 test("Cookie und Schlüssel gehen an den Shop-Server, sonst nichts", async () => {
-  seen = [];
-  await get(`/bestellung/IC-DONE0001?k=${KEY}&payment_intent=pi_123&redirect_status=succeeded`);
-  const calls = seen.filter(u => u.startsWith("/api/orders/"));
-  assert.deepEqual(calls, [`/api/orders/IC-DONE0001?k=${KEY}`]);
+  shop.seen.length = 0;
+  await get(`/bestellung/IC-DONE0001?k=${KEY}&payment_intent=pi_123&redirect_status=succeeded`, { cookie: "ic_sess=gut; anderes=1" });
+  const calls = shop.seen.filter(q => q.path.startsWith("/api/orders/"));
+  assert.deepEqual(calls.map(q => q.path + q.search), [`/api/orders/IC-DONE0001?k=${KEY}`]);
+  assert.equal(calls[0].headers.cookie, "ic_sess=gut; anderes=1");
+  assert.equal(calls[0].headers["x-ic"], "1");
+});
+
+test("angemeldet: Bestellung aus dem Konto geht ohne Schlüssel auf, kein Kontoangebot", async () => {
+  let { r, body } = await get("/bestellung/IC-ONE00001");
+  assert.equal(r.status, 404, "ohne Anmeldung und ohne Schlüssel");
+  ({ r, body } = await get("/bestellung/IC-ONE00001", { cookie: "ic_sess=gut" }));
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("cache-control"), "no-store");
+  assert.match(body, /EINZEL-CODE-1/);
+  assert.match(body, /href="\/konto\/bestellungen"/);
+  assert.ok(!body.includes("data-or-acct "), "kein Kontoangebot für Angemeldete");
+  ({ body } = await page("IC-ONE00001"));
+  assert.match(body, /data-or-acct data-email="test-bestellung@example\.com"/, "Gast bekommt das Kontoangebot");
+});
+
+test("unbekannter Stand: kein rohes Kürzel, Verweis auf den Kundendienst", async () => {
+  const { r, body } = await page("IC-HOLD0001");
+  assert.equal(r.status, 200);
+  assert.match(body, /Stand unklar/);
+  assert.match(body, /Den aktuellen Stand erfährst du bei uns\./);
+  const main = body.slice(body.indexOf("<main"), body.indexOf("</main>"));
+  assert.ok(!main.includes("on_hold</"), "kein rohes Kürzel sichtbar");
+  assert.ok(!main.includes("data-or-auto"), "kein Nachsehen bei unbekanntem Stand");
 });
 
 test("Stand und Code-Trennung", async () => {

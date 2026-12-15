@@ -58,6 +58,7 @@ export default [
   "Das Zahlungsfeld lädt gerade nicht. Es geht zur sicheren Zahlungsseite.",
   "Die Zahlung hat nicht geklappt. Bitte versuch es noch einmal oder nimm eine andere Zahlungsart.",
   "Keine Verbindung. Es wurde nichts bestellt und nichts abgebucht. Bitte prüf dein Netz und versuch es noch einmal.",
+  "Das hat gerade nicht geklappt. Es wurde nichts abgebucht. Bitte versuch es gleich noch einmal.",
   "Verbindung fehlgeschlagen. Bitte versuch es erneut.",
   "Zu viele Versuche. Bitte warte ein paar Minuten.",
   // Meldungen des Shop-Servers

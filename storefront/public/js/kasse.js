@@ -7,7 +7,7 @@ import { EMAIL_RE, klarnaOk, normEmail, orderItems, pmFine, promoCode } from "./
 import { fetchQuote, fieldBad, fieldClear, lastOrder, note, orderUrl, paintBon, sumsOf, syncCart } from "./pay-korb.js";
 import { removeCode } from "./pay-code.js";
 import { busy } from "./ui.js";
-import { NET_MSG, closeSheet, payDirect, payHosted, paySheet, sheetOpen, takeLeft } from "./pay-sheet.js";
+import { NET_MSG, SRV_MSG, closeSheet, payDirect, payHosted, paySheet, sheetOpen, takeLeft } from "./pay-sheet.js";
 
 const root = document.querySelector("[data-kasse]");
 if (root) {
@@ -106,7 +106,9 @@ if (root) {
   });
 
   // ---- Angaben für die Rechnung (freiwillig, wie bisher im Zustand des Geräts gemerkt) ----
-  const who = () => ({ first: first.value.trim(), last: last.value.trim(), country: land.value });
+  // Leerraum zusammenziehen und auf 40 Zeichen kürzen, genau wie der bisherige Shop die Namen merkt.
+  const nameOf = n => n.value.replace(/\s+/g, " ").trim().slice(0, 40);
+  const who = () => ({ first: nameOf(first), last: nameOf(last), country: land.value });
   [first, last, land].forEach(n => n.addEventListener("change", () => cart.patch({ ckWho: who() })));
 
   // ---- Zahlungsart ----
@@ -188,6 +190,7 @@ if (root) {
     const msg = (x && x.message) || "", d = (x && x.data) || {};
     if (x && x.network) return fail(t(NET_MSG));
     if (x && x.stripe) return fail(msg);
+    if (x && x.status >= 500) return fail(t(SRV_MSG));
     if (x && (x.status === 409 || /geändert|angepasst/.test(msg))) {
       // Preis oder Nachlass stimmen nicht mehr: Der Server nennt den Betrag, der jetzt gilt. Den zeigen, dann neu bestellen.
       if (/Rabattcode/.test(msg)) removeCode();
@@ -259,9 +262,12 @@ if (root) {
     const s = cart.state();
     if (!fixed && EMAIL_RE.test(normEmail(s.lastEmail))) mailIn.value = normEmail(s.lastEmail);
     const w = s.ckWho && typeof s.ckWho === "object" ? s.ckWho : {};
-    first.value = String(w.first || ""); last.value = String(w.last || "");
+    // Noch nichts gemerkt und angemeldet: Name des Kontos als Vorschlag, letztes Wort ist der Nachname (wie bisher).
+    const nm = String(D.name || "").trim().split(/\s+/).filter(Boolean);
+    first.value = String(w.first != null ? w.first : nm.length > 1 ? nm.slice(0, -1).join(" ") : nm[0] || "");
+    last.value = String(w.last != null ? w.last : nm.length > 1 ? nm[nm.length - 1] : "");
     if ([...land.options].some(o => o.value === w.country)) land.value = w.country;
-    if (w.first || w.last || w.country) $("[data-who]").open = true;
+    if (first.value || last.value || w.country) $("[data-who]").open = true;
     const want = form.querySelector(`input[name="pm"][value="${CSS.escape(String(s.pm || ""))}"]`);
     if (want) want.checked = true;
 

@@ -83,6 +83,8 @@
 .ck-opt[open] summary .i{transform:rotate(180deg)}
 .ck-opt-b{padding:4px 0 18px}
 .ck-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ck-priv{margin-top:0}
+.ck-priv a{font-weight:600;text-underline-offset:3px}
 
 /* Zahlungsarten: eine Liste, die gewählte Zeile ist markiert */
 .ck-pms{display:grid;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--paper)}
@@ -118,6 +120,9 @@
 .ck-lock{overflow:hidden}
 .ck-shade{position:fixed;inset:0;z-index:40;background:rgba(27,30,122,.45)}
 .ck-sheet[open]{position:fixed;inset:auto 0 0;z-index:41;margin:0 auto}
+/* Der Schließen-Knopf ist hier ein <button>: ohne den Rahmen und Grund, den der Browser Knöpfen gibt */
+.ck-sheet .top-btn{padding:0;border:0;background:none}
+.ck-sheet .top-btn:active{background:var(--board)}
 .ck-sheet-b{display:grid;gap:14px}
 .ck-sheet-b .ck-loading,.ck-sheet-b .ck-err,.ck-sheet-b .ck-fine{margin-top:0}
 .ck-sheet-sum{margin-top:0;padding:16px 16px 18px}

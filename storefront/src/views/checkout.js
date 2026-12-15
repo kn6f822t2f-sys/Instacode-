@@ -44,6 +44,8 @@ async function who(req, res) {
 
 export async function checkout(ctx, req, res) {
   const { t, cat } = ctx, cfg = cat.config;
+  // Die Kasse zeigt die E-Mail-Adresse des Kontos: Der Browser darf die Seite nicht aufbewahren, auch nicht für die Zurück-Taste.
+  ctx.noStore = true;
   const me = await who(req, res);
   const rows = pmRows(cfg, { klarna: Array.isArray(cfg.klarna) && cfg.klarna.length > 0 });
   const fine = pmFine(cfg, "card");
@@ -51,7 +53,7 @@ export async function checkout(ctx, req, res) {
 
   // Was das Skript wissen muss. Der veröffentlichbare Schlüssel von Stripe kommt zur Laufzeit aus den Einstellungen des Shops.
   const data = {
-    email: me.mail, user: !!me.user, verified: me.verified, evreq: !!cfg.evreq, payments: !!cfg.payments, sheet: !!cfg.sheet,
+    email: me.mail, user: !!me.user, name: me.user && typeof me.user.name === "string" ? me.user.name.trim().slice(0, 80) : "", verified: me.verified, evreq: !!cfg.evreq, payments: !!cfg.payments, sheet: !!cfg.sheet,
     direct: Array.isArray(cfg.direct) ? cfg.direct : [], pk: typeof cfg.pk === "string" ? cfg.pk : "", klarna: Array.isArray(cfg.klarna) ? cfg.klarna : null,
   };
 
@@ -82,7 +84,7 @@ export async function checkout(ctx, req, res) {
         <h2 class="ck-h" id="ckH1"><span class="ck-n" aria-hidden="true">1</span>${t("E-Mail für deine Codes")}</h2>
         <div class="ck-mailok" data-mail-fixed hidden>
           ${icon("check")}
-          <p><small>${t("Codes gehen an")}</small><b data-mail-show></b></p>
+          <p><small>${t("Codes und Rechnung gehen an")}</small><b data-mail-show></b></p>
           <button class="btn btn-s btn-quiet" type="button" data-mail-change hidden>${t("Ändern")}</button>
         </div>
         <div class="field" data-mail-edit>
@@ -106,14 +108,15 @@ export async function checkout(ctx, req, res) {
           <summary><span><b>${t("Angaben für die Rechnung")}</b><small>${t("Name und Land, freiwillig")}</small></span>${icon("down")}</summary>
           <div class="ck-opt-b form">
             <div class="ck-two">
-              <div class="field"><label class="label" for="ckFirst">${t("Vorname")}</label><input class="input" id="ckFirst" name="first" autocomplete="given-name" maxlength="60"></div>
-              <div class="field"><label class="label" for="ckLast">${t("Nachname")}</label><input class="input" id="ckLast" name="last" autocomplete="family-name" maxlength="60"></div>
+              <div class="field"><label class="label" for="ckFirst">${t("Vorname")}</label><input class="input" id="ckFirst" name="first" autocomplete="given-name" maxlength="40"></div>
+              <div class="field"><label class="label" for="ckLast">${t("Nachname")}</label><input class="input" id="ckLast" name="last" autocomplete="family-name" maxlength="40"></div>
             </div>
             <div class="field"><label class="label" for="ckLand">${t("Land")}</label>
               <select class="input" id="ckLand" name="country" autocomplete="country"><option value="">${t("Keine Angabe")}</option>${lands(t).map(([c, n]) => html`<option value="${c}">${n}</option>`)}</select>
             </div>
           </div>
         </details>
+        <p class="ck-fine ck-priv">${icon("shield")}<span>${rich(t, "Wir nutzen deine Angaben nur für diese Bestellung und die Rechnung. Mehr in der {0}.", html`<a href="/datenschutz" target="_blank" rel="noopener">${t("Datenschutzerklärung")}</a>`)}</span></p>
       </section>
 
       <section class="ck-step" aria-labelledby="ckH2">

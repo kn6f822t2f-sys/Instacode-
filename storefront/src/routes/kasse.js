@@ -6,14 +6,6 @@ import { cartPage, lineInfo } from "../views/cart.js";
 import { checkout } from "../views/checkout.js";
 import { parseInfoQuery } from "../../public/js/pay-rechnen.js";
 
-// Die Kasse zeigt die E-Mail-Adresse des Kontos: Sie darf nirgends zwischengespeichert werden, auch nicht für die
-// Zurück-Taste. Das Seitengerüst setzt „private, no-cache“; hier wird daraus „no-store“.
-const noStore = (req, res, next) => {
-  const set = res.setHeader;
-  res.setHeader = function (name, value) { return set.call(this, name, /^cache-control$/i.test(name) ? "private, no-store" : value); };
-  next();
-};
-
 // GET /_/kasse/korb?i=steam:20,psn:50 → was der Browser je Marke und Betrag zum Zeichnen und Rechnen braucht.
 // In der Adresse stehen nur Marke und Betrag, nie Rufnummern oder Geschenk-Adressen.
 async function korb(req, res) {
@@ -32,7 +24,7 @@ async function korb(req, res) {
 
 export function register(pages, send) {
   pages.get("/warenkorb", send(cartPage));
-  pages.get("/kasse", noStore, send(checkout));
+  pages.get("/kasse", send(checkout));
   // Der bisherige Shop hatte die Kasse in Schritten mit eigenen Adressen. Hier ist sie eine Seite.
   pages.get(["/kasse/kontakt", "/kasse/zahlung", "/kasse/pruefen"], (req, res) => res.redirect(302, "/kasse"));
   pages.get("/_/kasse/korb", korb);

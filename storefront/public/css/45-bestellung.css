@@ -1,7 +1,5 @@
 /* Bestellseite: Stand, Codes, Kassenbon. Ruhig und eindeutig – hier bekommt die Käuferin ihren Code. */
 .or{padding-bottom:8px}
-/* .btn setzt display selbst; versteckte Knöpfe (ohne Skript nutzlos) müssen trotzdem weg sein */
-.or [hidden]{display:none!important}
 .or-head .page-lead{max-width:none}
 /* Überschriften bekommen den Fokus nur vom Skript (neuer Stand, Konto fertig): ohne Rahmen */
 .or [data-or-title]:focus,.or .or-h:focus{outline:0;box-shadow:none}

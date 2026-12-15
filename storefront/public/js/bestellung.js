@@ -17,6 +17,9 @@ function start() {
   if (root.hasAttribute("data-or-missing")) {
     const k = saved()[id];
     if (k && k !== urlKey) location.replace(`/bestellung/${encodeURIComponent(id)}?k=${encodeURIComponent(k)}`);
+    // Nummer eines Abos: Kennt dieses Gerät den Schlüssel des Vertrags, geht der Link gleich damit auf.
+    const abo = root.querySelector("[data-or-abo]"), ak = abo && (cart.state().aboKeys || {})[abo.dataset.orAbo];
+    if (ak) abo.href += "?k=" + encodeURIComponent(ak);
     return;
   }
   const live = () => root.querySelector("[data-or-live]");
@@ -207,8 +210,10 @@ function account() {
     const btn = form.querySelector("[type=submit]");
     sending = true; busy(btn, true);
     try {
-      await api("/auth/verify", { method: "POST", body: { email, code: input.value } });
-      cart.patch({ acct: 1 });
+      const { user: u } = await api("/auth/verify", { method: "POST", body: { email, code: input.value } });
+      // Wie bisher merken: Dieses Gerät kennt ein Konto, und wer angemeldet ist (so zeigt das Konto sofort den richtigen Stand).
+      cart.patch({ acct: 1, ...(u ? { user: { name: u.name || (u.email || "").split("@")[0] || "Kunde", email: u.email || "", provider: u.google ? "google" : "email", loginAlerts: !!u.loginAlerts, verified: u.verified !== false && !u.needsEmail, needsEmail: !!u.needsEmail, emailHint: u.emailHint || "", logins: u.logins || [] } } : {}) });
+      ev("login", { method: "code" });
       const h = box.querySelector("h2"), p = document.createElement("p"), a = document.createElement("a");
       h.textContent = t("Fertig. Die Bestellung liegt in deinem Konto.");
       p.textContent = t("Du bist angemeldet. Beim nächsten Mal geht es mit einem Code per E-Mail.");
