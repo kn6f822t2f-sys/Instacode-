@@ -1,7 +1,7 @@
 // Seitengerüst: Kopf, Kopfzeile, Inhalt, Fußzeile. Jede Seite ist fertiges HTML; JavaScript ergänzt nur
 // (Warenkorb-Zähler, Suche, Menü).
 
-import { html, raw, json } from "../html.js";
+import { html, raw, json, esc } from "../html.js";
 import { LANGS } from "../i18n.js";
 import { PUBLIC_BASE } from "../shop.js";
 import { ASSET_V } from "../assets.js";
@@ -66,6 +66,7 @@ ${jsonld.map(j => html`<script type="application/ld+json">${json(j)}</script>`)}
 <script type="application/json" id="boot">${json(boot)}</script>
 ${lang !== "de" ? html`<script type="application/json" id="texte">${json(Object.fromEntries(CLIENT_TEXTS.map(s => [s, t(s)])))}</script>` : ""}
 <script type="module" src="/_/${ASSET_V}/js/app.js"></script>
+<script type="module" src="/_/${ASSET_V}/js/track.js"></script>
 ${modules.map(m => html`<script type="module" src="/_/${ASSET_V}/js/${m}"></script>`)}
 </head>
 <body class="${cls}">
@@ -73,6 +74,7 @@ ${sprite}
 <a class="skip" href="#inhalt">${t("Zum Inhalt springen")}</a>
 <header class="top">
   <a class="brand" href="/" aria-label="instantcodes – ${t("Startseite")}">instantcodes</a>
+  <nav class="top-cats" aria-label="${t("Kategorien")}">${cats.map(c => html`<a href="/kategorie/${c.id}"${path === "/kategorie/" + c.id ? raw(' aria-current="page"') : ""}>${t(c.short || c.name)}</a>`)}</nav>
   <nav class="top-nav" aria-label="${t("Hauptmenü")}">
     <a class="top-btn" href="/suche" data-open="search" aria-label="${t("Suchen")}">${icon("search")}</a>
     <a class="top-btn" href="/konto" aria-label="${t("Konto")}">${icon("user")}</a>
@@ -86,8 +88,16 @@ ${body}
 <footer class="foot">
   <p class="foot-brand">instantcodes</p>
   <p class="foot-line">${t("Gutscheine, Guthaben und Spiele-Keys. Der Code kommt per E-Mail, {0}.", deliveryText(cfg, t))}</p>
+  <form class="st-nl" data-nl novalidate hidden aria-labelledby="stNlH">
+    <h2 class="st-nl-h" id="stNlH">${t("Newsletter")}</h2>
+    <p class="st-nl-p">${t("Neue Marken, Angebote und Aktionen per E-Mail. Abmelden geht jederzeit mit einem Klick.")}</p>
+    <label class="label" for="stNlMail">${t("E-Mail-Adresse für den Newsletter")}</label>
+    <div class="st-nl-row"><input class="input" id="stNlMail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="${t("deine@email.de")}" aria-describedby="stNlFine stNlMsg"><button class="btn" type="submit">${t("Anmelden")}</button></div>
+    <p class="st-nl-fine" id="stNlFine">${raw(esc(t("Du bekommst zuerst eine E-Mail zur Bestätigung. Erst danach schicken wir dir Werbung per E-Mail. Widerruf jederzeit, mehr unter {0}.")).replace("{0}", html`<a href="/datenschutz">${t("Datenschutz")}</a>`))}</p>
+    <p class="st-nl-msg" id="stNlMsg" data-nl-msg role="status" aria-live="polite"></p>
+  </form>
   <div class="foot-cols">
-    <nav aria-label="${t("Sortiment")}">
+    <nav aria-label="${t("Sortiment")}" data-st-cats>
       <h2>${t("Sortiment")}</h2>
       ${cats.map(c => html`<a href="/kategorie/${c.id}">${t(c.name)}</a>`)}
       <a href="/marken">${t("Alle Marken von A bis Z")}</a>
@@ -97,6 +107,7 @@ ${body}
       <a href="/hilfe">${t("Hilfe und häufige Fragen")}</a>
       <a href="/konto">${t("Mein Konto")}</a>
       <a href="/konto/bestellungen">${t("Meine Bestellungen")}</a>
+      <a href="/merkliste">${t("Merkliste")}</a>
       <a href="/abo">${t("Abo")}</a>
       <a href="mailto:${cfg.support || "info@instantcodes.de"}">${cfg.support || "info@instantcodes.de"}</a>
     </nav>
@@ -105,6 +116,7 @@ ${body}
       <a href="/impressum">${t("Impressum")}</a>
       <a href="/agb">${t("AGB")}</a>
       <a href="/datenschutz">${t("Datenschutz")}</a>
+      <a href="/datenschutz" data-ck-open>${t("Cookie-Einstellungen")}</a>
       <a href="/widerruf">${t("Widerrufsbelehrung")}</a>
       <a href="/preise">${t("Preise und Servicegebühr")}</a>
       <a href="/kuendigen">${t("Verträge hier kündigen")}</a>

@@ -25,6 +25,8 @@ const P = {
   tag: '<path d="M3.500 12.200V5a1.500 1.500 0 0 1 1.500-1.500h7.200a1.500 1.500 0 0 1 1 .4l7 7a1.500 1.500 0 0 1 0 2.100l-7.200 7.200a1.500 1.500 0 0 1-2.100 0l-7-7a1.500 1.500 0 0 1-.4-1z"/><circle cx="8" cy="8" r="1.300"/>',
   ext: '<path d="M14 4.500h5.500V10M19.500 4.500 11 13M9 6.500H6a1.500 1.500 0 0 0-1.500 1.500v10A1.500 1.500 0 0 0 6 19.500h10a1.500 1.500 0 0 0 1.500-1.500v-3"/>',
   shield: '<path d="M12 3.500 5 6v5.500c0 4.300 2.800 7.300 7 9 4.200-1.700 7-4.700 7-9V6z"/><path d="m9 12 2.200 2.200L15 10.500"/>',
+  key: '<circle cx="8" cy="15" r="4.500"/><path d="m11.300 11.700 8.200-8.200M16.500 6.500l2.500 2.500M14 9l2 2"/>',
+  heart: '<path d="M12 19.500s-7.500-4.400-7.500-9.700A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500c0 5.300-7.500 9.700-7.500 9.700z"/>',
 };
 
 export const sprite = raw(`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(P).map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</symbol>`).join("")}</defs></svg>`);

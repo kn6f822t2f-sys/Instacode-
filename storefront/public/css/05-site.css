@@ -1,0 +1,85 @@
+/* Auf jeder Seite: Kategorien in der Kopfzeile (ab 900 px), Cookie-Fenster, Newsletter in der Fußzeile, Menü-Blatt. */
+
+/* Kopfzeile am großen Bildschirm: die Kategorien als Textlinks neben Suche, Konto und Warenkorb.
+   Es stehen nur so viele da, wie sicher in eine Zeile passen; alle anderen zeigt das Menü. */
+.top-cats{display:none}
+@media (min-width:900px){
+  .top-cats{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;flex:1;min-width:0;height:44px;overflow:hidden;margin-inline:22px 8px}
+  .top-cats a{display:flex;align-items:center;height:44px;padding:0 10px;border-radius:10px;font-weight:700;font-size:16px;text-decoration:none;white-space:nowrap}
+  .top-cats a:hover{background:var(--board)}
+  .top-cats a[aria-current]{background:var(--marker);box-shadow:inset 0 0 0 2px var(--ink)}
+  .top-cats a:nth-child(n+5){display:none}
+}
+@media (min-width:1100px){.top-cats a:nth-child(n+5){display:flex}.top-cats a:nth-child(n+7){display:none}}
+@media (min-width:1300px){.top-cats a:nth-child(n+7){display:flex}.top-cats a:nth-child(n+9){display:none}}
+@media (min-width:1500px){.top-cats a:nth-child(n+9){display:flex}}
+
+/* Link-artiger Knopf (Details, Auswahl anpassen): 44 px hoch zum Antippen */
+.st-lnk{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:inherit;font:700 15px/1.2 var(--f-text);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px;cursor:pointer}
+
+/* Cookie-Fenster: am Handy unten über die ganze Breite, am großen Bildschirm als Karte unten am Rand */
+.st-ck{position:fixed;inset-inline:0;bottom:0;z-index:45;display:grid;gap:8px;max-height:85dvh;overflow:auto;overscroll-behavior:contain;padding:18px var(--pad) calc(16px + env(safe-area-inset-bottom));background:var(--paper);color:var(--ink);border-top:2px solid var(--ink);border-radius:18px 18px 0 0}
+.st-ck:focus{outline:0}
+.st-ck:focus-visible{outline:3px solid var(--ink);outline-offset:-5px}
+.st-ck.is-away{display:none}
+.st-ck-h{font:800 28px/1 var(--f-cond)}
+.st-ck-p{font-size:15px;line-height:1.45}
+.st-ck-links{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:-4px}
+.st-ck-opts{display:grid;gap:2px;margin:0;padding:6px 0 0;border:0;border-top:1px solid var(--line)}
+.st-ck-o > span{display:grid;gap:1px}
+.st-ck-o small{font-size:14px;color:var(--ink-2)}
+.st-ck-o input:disabled{opacity:.6}
+.st-ck-now{font-size:14px;color:var(--ink-2)}
+.st-ck-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.st-ck-btns .btn{padding-inline:8px;line-height:1.15}
+.st-ck-save{grid-column:1 / -1}
+html.st-ck-on body{padding-bottom:var(--st-ck,0px)}
+@media (min-width:800px){
+  .st-ck{inset-inline:var(--pad) auto;bottom:var(--pad);width:min(440px,calc(100vw - 2 * var(--pad)));padding:20px 20px 18px;border:2px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink)}
+  html.st-ck-on body{padding-bottom:0}
+}
+
+/* Newsletter in der Fußzeile (auf Kugelschreiberblau) */
+.st-nl{display:grid;gap:8px;max-width:560px;margin-top:28px;padding:18px var(--pad);margin-inline:calc(var(--pad) * -1);border-block:2px solid rgb(255 255 255/.25)}
+.st-nl-h{font:800 28px/1 var(--f-cond);color:var(--marker)}
+.st-nl-p{font-size:15px;color:#D9DBF5}
+.st-nl .label{margin-top:6px;color:#fff}
+.st-nl-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.st-nl .input{border-color:#fff;color:var(--ink)}
+.st-nl .input[aria-invalid="true"]{border-color:var(--marker);box-shadow:0 0 0 3px var(--stamp)}
+.st-nl .btn{border-color:#fff;box-shadow:0 4px 0 #8A8ED6;padding-inline:18px}
+.st-nl .btn:active{box-shadow:0 0 0 #8A8ED6}
+.st-nl .btn.is-busy::after{border-color:var(--ink);border-inline-end-color:transparent}
+.st-nl-fine{font-size:13.5px;color:#C5C8EE}
+.st-nl-fine a{color:#fff;font-weight:600;text-underline-offset:3px}
+.st-nl-msg{padding:10px 12px;border-radius:12px;background:var(--paper);font-size:15px;font-weight:700}
+.st-nl-msg:empty{display:none}
+.st-nl-msg.is-ok{color:var(--ok)}
+.st-nl-msg.is-bad{color:var(--stamp)}
+@media (min-width:800px){.st-nl{margin-inline:0;padding-inline:20px;border:2px solid rgb(255 255 255/.25);border-radius:15px}}
+
+/* Menü-Blatt */
+html:has(.st-menu[open]){overflow:hidden}
+.st-menu-body{display:grid;gap:24px}
+.st-menu-q{display:grid;gap:6px}
+.st-menu-qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.st-menu-qrow .btn{min-height:54px}
+.st-menu-qrow .input{text-overflow:ellipsis}
+.st-menu-hits{margin-top:8px}
+.st-menu-all .rowlink-main{font-weight:600;color:var(--ink-2)}
+.st-menu-h{font:800 24px/1 var(--f-cond);margin-bottom:10px}
+.st-menu-cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st-menu-cats a{display:flex;align-items:center;height:100%;min-height:52px;padding:8px 12px;border:2px solid var(--ink);border-radius:12px;font-weight:700;font-size:15px;line-height:1.2;text-decoration:none;overflow-wrap:anywhere}
+.st-menu-cats a:active,.st-menu-row:active{background:var(--board)}
+.st-menu-row{grid-template-columns:24px minmax(0,1fr) 20px}
+.st-menu-row .rowlink-main,.st-menu-row .rowlink-sub{grid-column:2}
+.st-menu-ic{grid-row:1;grid-column:1;display:flex}
+.st-menu-ic .i{width:24px;height:24px}
+.st-menu-row > .i{grid-row:1;grid-column:3}
+.st-menu-row:has(.rowlink-sub) .st-menu-ic,.st-menu-row:has(.rowlink-sub) > .i{grid-row:1 / span 2}
+.st-menu .chips .chip{min-height:44px}
+.st-menu-cats li:has(a[href="/marken"]){grid-column:1 / -1}
+[dir="rtl"] .st-fwd{transform:scaleX(-1)}
+
+/* Drucken: Cookie-Fenster, Menü und Meldungen gehören nicht aufs Papier (sie stünden sonst auf jeder Seite über dem Text) */
+@media print{.st-ck,.st-menu,.toast{display:none!important}html.st-ck-on body{padding-bottom:0}}
