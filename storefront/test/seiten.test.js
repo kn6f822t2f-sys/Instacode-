@@ -148,3 +148,12 @@ test("Eigene Dateien und Erreichbarkeit", async () => {
   const js = await site.get(`/_/${v}/js/cart.js`);
   assert.equal(js.status, 200);
 });
+
+test("Symbol und Vorschaubild kommen im neuen Design von der Website", async () => {
+  for (const [url, type] of [["/favicon.svg", "image/svg+xml"], ["/favicon.ico", "image/png"], ["/apple-touch-icon.png", "image/png"], ["/og.png", "image/png"]]) {
+    const r = await site.get(url);
+    assert.equal(r.status, 200, url);
+    assert.match(r.headers.get("content-type"), new RegExp("^" + type.replace("+", "\\+")), url);
+    await r.arrayBuffer();
+  }
+});
