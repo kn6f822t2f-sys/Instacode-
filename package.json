@@ -1,0 +1,15 @@
+{
+  "name": "instantcharge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "instantcharge – Krypto kaufen und verkaufen, mit Verwaltungsbereich und KI-Bot",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "test": "node --no-warnings --test test/*.test.js"
+  }
+}
