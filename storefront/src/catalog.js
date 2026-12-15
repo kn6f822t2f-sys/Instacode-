@@ -81,6 +81,7 @@ class Catalog {
 
   // ---- Bestand ----
   isSoldOut(p, amount) {
+    if (p.cat === "topup") return false; // Aufladungen werden gebucht, nicht aus einem Vorrat geliefert.
     const s = this.soldout[p.id];
     if (!s) return false;
     if (s === true || s === 1) return true;

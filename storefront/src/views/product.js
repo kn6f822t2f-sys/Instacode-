@@ -43,7 +43,7 @@ export function product(ctx, req) {
   const { t, cat } = ctx, cfg = cat.config;
   const p = cat.get(req.params.id);
   if (!p) return null;
-  if (p.cat === "topup") return null; // Handy aufladen braucht die Rufnummer – vorerst die bisherige Seite.
+  if (p.cat === "topup") return null; // Anbieter zum Aufladen haben ihre eigene Seite (src/views/topup.js).
   if (p.id !== req.params.id) return (ctx.redirect = "/marke/" + p.id, "");
 
   const c = CATS.find(x => x.id === p.cat) || CATS[0];

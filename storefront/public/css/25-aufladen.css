@@ -1,0 +1,49 @@
+/* Handy aufladen: Nummer, Anbieter von der Lochwand, Betrag, Bon */
+.tu{max-width:640px;margin-inline:auto;padding:18px 0 0}
+.tu-head,.tu-step,.tu-pay{padding-inline:var(--pad)}
+.tu-step{margin:30px 0 0;border:0;min-width:0;padding-block:0}
+.tu-h{display:block;padding:0;margin-bottom:10px;font:800 31px/1 var(--f-cond)}
+.tu-lands{margin-bottom:14px}
+.tu-phone{display:grid;grid-template-columns:auto 1fr;border:2px solid var(--ink);border-radius:13px;background:var(--paper);overflow:hidden}
+.tu-phone:focus-within{box-shadow:0 0 0 4px var(--marker)}
+.tu-dial{display:grid;place-items:center;padding:0 12px;border-inline-end:2px solid var(--ink);background:var(--board);font:700 26px/1 var(--f-dot);direction:ltr}
+.tu-n{border:0;border-radius:0;font:700 28px/1 var(--f-dot);letter-spacing:.04em;direction:ltr}
+.tu-n::placeholder{font-weight:500}
+.tu-n:focus{box-shadow:none}
+.tu-phone:has([aria-invalid="true"]){border-color:var(--stamp)}
+.tu-saved{margin-top:12px}
+.tu-saved .label{display:block;margin-bottom:8px}
+.tu-saved .chip{font:700 20px/1 var(--f-dot);direction:ltr}
+
+/* Anbieter: kleine Karten an der Lochwand, die gewählte ist markiert */
+.tu-opstep{padding-inline:0}
+.tu-opstep>.tu-h,.tu-opstep>.hint,.tu-opstep>.err{padding-inline:var(--pad)}
+.tu-opstep>.hint{margin-bottom:12px}
+.tu-opstep>.err{margin-top:8px}
+.tu-board{padding:22px var(--pad) 18px}
+.tu-ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 10px}
+@media (max-width:359px){.tu-ops{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tu-op{position:relative;display:grid;gap:7px;justify-items:center;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tu-op input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.tu-card{position:relative;display:block;width:100%;max-width:112px;border-radius:12px;transition:translate .1s}
+.tu-card .card{width:100%}
+.tu-name{font-weight:700;font-size:13px;line-height:1.15;padding:2px 4px;border-radius:6px;overflow-wrap:anywhere}
+.tu-op input:checked~.tu-card{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 7px var(--marker);translate:0 -3px}
+.tu-op input:checked~.tu-name{background:var(--marker)}
+.tu-op input:focus-visible~.tu-card{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 9px var(--marker)}
+.tu-none{padding:14px;border:2px dashed var(--hole);border-radius:12px;text-align:center}
+.tu-pay{margin-top:6px}
+.tu-pay .bon-row b{font-size:21px;text-align:end;overflow-wrap:anywhere;white-space:normal}
+.tu-pay .bon-sum b{font-size:34px}
+.tu-keep{margin-top:14px}
+.tu-info .note{margin-top:16px}
+@media (min-width:520px){.tu-ops{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 14px}.tu-name{font-size:14px}}
+@media (min-width:900px){
+  .tu{max-width:var(--wide);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:0 44px;align-items:start;padding-inline:var(--pad)}
+  .tu-head,.tu-step,.tu-pay{padding-inline:0}
+  .tu-head,.tu-step{grid-column:1}
+  .tu-opstep>.tu-h,.tu-opstep>.hint,.tu-opstep>.err{padding-inline:0}
+  .tu-board{border:2px solid var(--ink);border-radius:18px}
+  .tu-ops{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .tu-pay{grid-column:2;grid-row:1 / span 4;position:sticky;top:86px;margin-top:8px}
+}

@@ -52,7 +52,7 @@ export function home(ctx) {
   </a>` : ""}
   ${rackRow(ctx, { title: t("Gerade gefragt"), items: seen })}
   ${rackRow(ctx, { title: t("Spiele-Keys"), more: [t("Alle Spiele"), "/kategorie/keys"], items: keys })}
-  ${rackRow(ctx, { title: t("Handy aufladen"), more: [t("Alle Anbieter"), "/kategorie/topup"], items: topups })}
+  ${rackRow(ctx, { title: t("Handy aufladen"), more: [t("Alle Anbieter"), "/aufladen"], items: topups })}
   ${rackRow(ctx, { title: t("Neu im Regal"), more: [t("Alles Neue"), "/neu"], items: fresh })}
 </div>
 

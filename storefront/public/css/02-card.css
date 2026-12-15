@@ -1,5 +1,5 @@
 /* Die Karte am Haken. Hochformat wie ein Kartenträger, oben die Eurolochung, durch die der Haken greift. */
-.card{position:relative;display:grid;place-items:center;align-content:center;gap:7cqi;aspect-ratio:5/7;border-radius:9px;background:var(--bg);color:var(--fg);container-type:inline-size;overflow:hidden;box-shadow:0 0 0 1px rgb(27 30 122/.16),0 14px 16px -13px rgb(27 30 122/.6)}
+.card{position:relative;display:grid;place-items:center;align-content:center;aspect-ratio:5/7;border-radius:9px;background:var(--bg);color:var(--fg);container-type:inline-size;overflow:hidden;box-shadow:0 0 0 1px rgb(27 30 122/.16),0 14px 16px -13px rgb(27 30 122/.6)}
 .card.is-light{background:#fff}
 .card-hole{position:absolute;z-index:2;top:8px;left:50%;width:28px;height:9px;margin-left:-14px;border-radius:5px;background:var(--board);box-shadow:inset 0 2px 0 rgb(27 30 122/.3)}
 .card-hole::after{content:"";position:absolute;left:50%;top:-3px;width:12px;height:15px;margin-left:-6px;border-radius:6px;background:inherit;box-shadow:inherit}
@@ -8,6 +8,8 @@
 .card-si{display:block;width:44cqi;aspect-ratio:1;background:currentColor;-webkit-mask:var(--si) center/contain no-repeat;mask:var(--si) center/contain no-repeat}
 .card-word{display:block;padding:0 8cqi;font:800 17cqi/.95 var(--f-cond);letter-spacing:.01em;text-align:center;overflow-wrap:anywhere}
 .card-word.is-long{font-size:12.5cqi}
+/* Abstand zwischen Zeichen und Wort als Rand am Kind: cqi bezieht sich nur in den Kindern auf die Karte selbst. */
+.card-si+.card-word{margin-top:7cqi}
 .card-word small{display:block;margin-top:.25em;font:600 .5em/1 var(--f-text);letter-spacing:.04em}
 .card-plat{position:absolute;inset-inline-start:6px;bottom:6px;padding:4px 7px 3px;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper);color:var(--ink);font:800 13px/1 var(--f-cond);letter-spacing:.02em;font-style:normal}
 
