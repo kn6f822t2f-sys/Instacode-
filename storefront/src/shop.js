@@ -44,6 +44,25 @@ export function getShopDict(lang) {
   return dicts.get(lang)().then(j => (j && j.d) || {}).catch(() => ({}));
 }
 
+// Themenseiten (Rechnungskauf, GTA 6, Einlöse-Anleitungen …): der Inhalt kommt vom Shop-Server, je Adresse 10 Minuten gemerkt.
+// Gibt es die Seite nicht, kommt null zurück (auch das wird gemerkt, damit unbekannte Adressen den Shop-Server nicht belasten).
+const themes = new Map();
+export async function getTheme(path) {
+  const hit = themes.get(path), now = Date.now();
+  if (hit && now - hit.at < 10 * MIN) return hit.value;
+  try {
+    const r = await fetch(SHOP_ORIGIN + "/api/thema?p=" + encodeURIComponent(path), { headers: { host: SHOP_HOST, "x-ic": "1", accept: "application/json", "x-forwarded-proto": "https" }, signal: AbortSignal.timeout(TIMEOUT) });
+    if (!r.ok && r.status !== 404) throw new Error("HTTP " + r.status);
+    const value = r.ok ? await r.json() : null;
+    if (themes.size > 500) themes.clear();
+    themes.set(path, { at: now, value });
+    return value;
+  } catch (err) {
+    console.error("[shop] thema", path, err.message);
+    return hit ? hit.value : null;
+  }
+}
+
 export const getProductText = id => getJSON(`/api/product/${encodeURIComponent(id)}`).catch(() => ({}));
 
 // Anfrage im Namen eines Besuchers (Konto, Bestellung): reicht dessen Anmeldung (Cookie), Adresse und Sprache an den

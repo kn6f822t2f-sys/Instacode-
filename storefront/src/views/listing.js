@@ -11,7 +11,7 @@ import { PUBLIC_BASE } from "../shop.js";
 const PER_PAGE = 60;
 
 // Karten als Raster an der Lochwand, seitenweise.
-function shelf(ctx, items, { base, pageNo = 1, eager = true }) {
+export function shelf(ctx, items, { base, pageNo = 1, eager = true }) {
   const { t } = ctx, pages = Math.max(1, Math.ceil(items.length / PER_PAGE)), n = Math.min(Math.max(1, pageNo), pages);
   const slice = items.slice((n - 1) * PER_PAGE, n * PER_PAGE);
   const link = i => base + (base.includes("?") ? "&" : "?") + "p=" + i;

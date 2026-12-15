@@ -1,0 +1,43 @@
+/* Themenseiten, Plattform-Seiten, Trends */
+.th-head{padding-bottom:0}
+.th-warn{display:grid;grid-template-columns:24px 1fr;gap:10px;margin-top:16px;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;font-weight:700}
+.th-body{padding-top:4px}
+.th-s{margin-top:34px}
+.th-s>*+*{margin-top:12px}
+.th-s .rows{margin-top:4px}
+.th-s .rowlink{min-height:52px;padding:10px 0}
+.th-s .rowlink .i{grid-row:1}
+.th-board{margin-top:44px;padding-top:30px}
+.th-faq,.th-nav{padding-top:38px}
+.th-nav{padding-bottom:8px}
+
+.pl-board{margin-top:6px;padding-top:26px}
+.pl-notes{padding-top:26px}
+.pl-note{color:var(--ink-2);font-size:15px;max-width:60ch}
+.pl-notes>*+*{margin-top:14px}
+
+/* Ranglisten: Platz in Punktschrift, kleine Karte, Name, Preis */
+.tr{max-width:760px;margin-inline:auto;padding-inline:var(--pad)}
+.tr-when{display:inline-block;margin-top:12px;padding:3px 9px 2px;border:2px solid var(--ink);border-radius:8px;background:var(--marker);font:700 19px/1.2 var(--f-dot)}
+.tr-sec{margin-top:40px}
+.tr-sec .sec-title{margin-bottom:6px}
+.tr-text{color:var(--ink-2);font-size:15px;max-width:54ch;margin-bottom:10px}
+.tr-list{border-top:2px solid var(--ink)}
+.tr-list li{border-bottom:1px solid var(--line)}
+.tr-list li:last-child{border-bottom:2px solid var(--ink)}
+.tr-row{display:grid;grid-template-columns:34px 46px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:76px;padding:9px 0;text-decoration:none}
+.tr-row.is-card{grid-template-columns:46px minmax(0,1fr) auto}
+.tr-n{font:700 34px/1 var(--f-dot);text-align:center}
+.tr-card .card{width:46px;border-radius:6px}
+.tr-card .card-hole{display:none}
+.tr-main{display:grid;gap:2px;min-width:0}
+.tr-name{font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.tr-name small{font-weight:500;font-size:13.5px;color:var(--ink-2)}
+.tr-sub{font-size:13.5px;line-height:1.3;color:var(--ink-2)}
+.tr-mv{font-style:normal;font-weight:700;white-space:nowrap}
+.tr-mv.is-up{color:var(--ok)}
+.tr-mv.is-down{color:var(--stamp)}
+.tr-mv.is-new{padding:0 5px;border-radius:5px;background:var(--marker);color:var(--ink)}
+.tr-price{font:800 21px/1 var(--f-cond);white-space:nowrap;text-align:end}
+.tr-src{max-width:760px;margin:26px auto 0;padding-inline:var(--pad);font-size:13.5px;color:var(--ink-2)}
+@media (min-width:800px){.tr-row{grid-template-columns:44px 54px minmax(0,1fr) auto;gap:14px}.tr-card .card{width:54px}.tr-price{font-size:24px}}
