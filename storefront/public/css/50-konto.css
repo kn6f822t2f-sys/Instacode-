@@ -1,0 +1,127 @@
+/* Anmelden, Konto, Merkliste. Bausteine aus 03-forms.css (Felder, Reiter, Zeilen, Blätter), hier nur Anordnung. */
+
+/* Anmelden */
+.ac-auth{padding-top:28px}
+.ac-head{display:grid;gap:4px;margin-bottom:22px}
+.ac-badge{display:grid;place-items:center;width:52px;height:52px;margin-bottom:10px;border:2px solid var(--ink);border-radius:14px;background:var(--marker);box-shadow:0 4px 0 var(--ink)}
+.ac-badge .i{width:28px;height:28px}
+.ac-login{display:grid;gap:16px}
+.ac-login>.form{gap:14px}
+.ac-quick,.ac-prov{display:grid;gap:12px}
+.ac-pk .i{width:22px;height:22px}
+.ac-or{display:flex;align-items:center;gap:12px;color:var(--ink-2);font-size:14px;font-weight:600}
+.ac-or::before,.ac-or::after{content:"";flex:1;height:2px;background:var(--line)}
+.ac-alt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-inline:-16px}
+.ac-alt .btn-quiet{font-weight:600}
+.ac-alt .btn-quiet[disabled]{opacity:.6;text-decoration:none}
+.ac-login .msg .i,.ac-auth .msg .i{width:22px;height:22px}
+.ac-login .msg span{overflow-wrap:anywhere}
+.ac-swap{margin-top:26px;padding-top:18px;border-top:2px solid var(--line);font-size:15.5px}
+.ac-legal{margin-top:14px}
+.ac-legal a{font-weight:600;text-underline-offset:3px}
+
+/* Konto: Kopf und Reiter */
+.ac-top{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding-bottom:16px}
+.ac-avatar{display:grid;place-items:center;width:58px;height:58px;border:2px solid var(--ink);border-radius:50%;background:var(--marker);font:800 30px/1 var(--f-cond);box-shadow:0 4px 0 var(--ink)}
+.ac-top .page-title{font-size:clamp(38px,11vw,52px);overflow-wrap:anywhere}
+.ac-mail{margin-top:4px;font-size:15.5px;overflow-wrap:anywhere}
+.ac-tabwrap{padding-top:0;padding-bottom:0}
+.ac-tabwrap .tabs{padding-block:2px 12px;margin-inline:0;padding-inline:0;border-bottom:2px solid var(--line)}
+/* Vier Reiter passen auf dem Handy nicht in eine Zeile: zwei mal zwei statt abgeschnitten */
+@media (max-width:559px){.ac-tabwrap .tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.ac-tabwrap .tab{justify-content:center}}
+.ac-need{margin-top:16px;text-decoration:none;align-items:flex-start}
+.ac-need .i{flex:none}
+.ac-body{padding-top:18px}
+
+/* Schnellzugriff */
+.ac-qa{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 10px;margin-bottom:8px}
+.ac-qa .btn{padding-inline:12px}
+.ac-qa .i{width:20px;height:20px}
+
+/* Abschnitte */
+.ac-sec{margin-top:30px}
+.ac-sec>.pd-h{margin-bottom:12px}
+.ac-sub{margin:-4px 0 12px}
+.ac-more{margin-top:14px}
+.ac-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ac-actions .i{width:20px;height:20px}
+.ac-empty{display:grid;gap:8px;justify-items:start;padding:22px 18px;border:2px dashed var(--ink);border-radius:15px;background:var(--paper)}
+.ac-empty .empty-title{margin:0}
+
+/* Bestellungen */
+.ac-ord{display:grid;grid-template-columns:auto minmax(0,1fr) auto 18px;gap:12px;align-items:center;min-height:76px;padding:12px 0;text-decoration:none}
+.ac-ord:active{background:var(--board)}
+.ac-ord>.i{width:18px;height:18px}
+[dir=rtl] .ac-ord>.i{scale:-1 1}
+.ac-fan{display:flex;width:62px}
+.ac-fan .card{width:40px;flex:none;border-radius:5px;box-shadow:0 0 0 1px rgb(27 30 122/.25)}
+.ac-fan .card-hole{top:4px;width:14px;height:5px;margin-left:-7px}
+.ac-fan .card-hole::after{display:none}
+.ac-fan .card-plat{display:none}
+.ac-fan .card+.card{margin-inline-start:-29px}
+.ac-fan .card:nth-child(2){rotate:5deg;translate:0 1px}
+.ac-fan .card:nth-child(3){rotate:10deg;translate:0 3px}
+.ac-ord-main{display:grid;justify-items:start;gap:3px;min-width:0}
+.ac-ord-main b{font-weight:700}
+.ac-ord-main small{display:flex;flex-wrap:wrap;gap:0 10px;font-size:14px;color:var(--ink-2)}
+.ac-no{font:600 17px/1.1 var(--f-dot);letter-spacing:.02em;color:var(--ink)}
+.ac-ord .pill{margin-top:3px}
+.ac-ord-sum{font:700 22px/1 var(--f-dot);white-space:nowrap}
+
+/* Einstellungen: Zeilen mit Schalter oder Knopf */
+.ac-set{margin:0}
+.ac-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 0}
+.ac-row-i{display:grid;place-items:center;flex:none;width:40px;height:40px;border:2px solid var(--ink);border-radius:11px}
+.ac-row-i .i{width:20px;height:20px}
+.ac-row-t{display:grid;gap:2px;flex:1;min-width:0}
+.ac-row-t b{font-weight:700}
+.ac-row-t small{font-size:14px;color:var(--ink-2);overflow-wrap:anywhere}
+.ac-row .btn{flex:none}
+.ac-rm{min-width:44px;padding:0 10px}
+.ac-rm .i{width:22px;height:22px}
+.ac-pk-none{padding:12px 0;border-block:2px solid var(--ink)}
+
+/* Schalter (role=switch): Kippschalter wie am Tresen */
+.ac-switch{position:relative;flex:none;width:58px;height:34px;padding:0;border:2px solid var(--ink);border-radius:17px;background:var(--paper);box-shadow:0 3px 0 var(--ink);-webkit-tap-highlight-color:transparent}
+.ac-switch::before{content:"";position:absolute;inset:-6px -2px}
+.ac-switch i{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:var(--ink);transition:inset-inline-start .15s}
+.ac-switch[aria-checked="true"]{background:var(--marker)}
+.ac-switch[aria-checked="true"] i{inset-inline-start:27px}
+.ac-switch[aria-busy="true"]{opacity:.6}
+
+/* Abmelden und Konto löschen */
+.ac-end{display:grid;gap:12px}
+.ac-end>.pd-h{margin-bottom:0}
+.ac-end .ac-sub{margin:0}
+.ac-del{justify-self:center;color:var(--stamp)}
+.ac-sheet .sheet-body{display:grid;gap:14px}
+.ac-sheet .facts{font-size:15px}
+.ac-sheet .facts .i{width:22px;height:22px}
+.ac-sheet .check{font-weight:600}
+
+/* Abos im Konto: Karte von der Abo-Seite */
+.ac-abos .ab-sub{background:var(--paper)}
+
+/* Merkliste */
+.ac-wish{min-height:180px}
+.ac-wish-wait{display:flex;align-items:center;justify-content:center;gap:12px;padding:40px 0;font-weight:600}
+.ac-wish-item{position:relative}
+.ac-wish-item:nth-child(4n+2) .hang{--tilt:.9deg}
+.ac-wish-item:nth-child(4n+3) .hang{--tilt:-.5deg}
+.ac-wish-item:nth-child(4n) .hang{--tilt:1.5deg}
+.ac-wish-rm{position:absolute;z-index:4;top:10px;inset-inline-end:-6px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid var(--ink);border-radius:50%;background:var(--paper);box-shadow:0 3px 0 var(--ink);-webkit-tap-highlight-color:transparent}
+.ac-wish-rm .i{width:20px;height:20px}
+.ac-wish-rm:active{translate:0 3px;box-shadow:none}
+.ac-wish-empty{display:grid;gap:10px;justify-items:start}
+
+@media (min-width:800px){
+  .ac-qa{display:flex;flex-wrap:wrap}
+  .ac-ord-main{grid-template-columns:auto auto;align-items:center;gap:2px 16px}
+  .ac-ord-main small{grid-column:1}
+  .ac-ord .pill{grid-column:2;grid-row:1 / span 2;margin:0}
+  .ac-end{grid-template-columns:minmax(0,320px) auto;align-items:center;justify-content:start}
+  .ac-end>.pd-h,.ac-end .ac-sub{grid-column:1 / -1}
+  .ac-del{justify-self:start}
+}
+@media (prefers-reduced-motion:reduce){.ac-switch i{transition:none}}
+.ac-login .ac-off{display:none}
