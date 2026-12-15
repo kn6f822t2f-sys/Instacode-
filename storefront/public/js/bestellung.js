@@ -52,14 +52,22 @@ function start() {
 
   // Bezahlt: Warenkorb leeren, wenn die Bestellung daraus kam, und den Kauf einmal je Bestellung melden.
   // Gemerkt wird wie bisher im gemeinsamen Speicher (höchstens 30 Nummern); die Listen des bisherigen Shops zählen mit.
+  // Auf dieser Seite nur einmal prüfen (auch ohne Speicher, etwa wenn der Browser ihn sperrt).
+  const fired = new Set();
   function bought() {
-    if (!data.paid || !data.id) return;
-    const s = cart.state();
-    if (s.cartOrder === data.id) cart.patch({ cart: [], promo: 0, vc: null, cartOrder: null });
-    const list = k => (Array.isArray(s[k]) ? s[k] : []);
-    if ([...list("evp"), ...list("evb"), ...list("tkb")].includes(data.id)) return;
-    cart.patch({ evp: [...list("evp"), data.id].slice(-30) });
-    ev("purchase", { id: data.id, value: data.buy.value, currency: "EUR", items: data.buy.items, method: data.buy.method });
+    const d = data;
+    if (!d.paid || !d.id || fired.has(d.id)) return;
+    fired.add(d.id);
+    const once = () => { try {
+      const s = cart.state();
+      if (s.cartOrder === d.id) cart.patch({ cart: [], promo: 0, vc: null, cartOrder: null });
+      const list = k => (Array.isArray(s[k]) ? s[k] : []);
+      if ([...list("evp"), ...list("evb"), ...list("tkb")].includes(d.id)) return;
+      cart.patch({ evp: [...list("evp"), d.id].slice(-30) });
+      ev("purchase", { id: d.id, value: d.buy.value, currency: "EUR", items: d.buy.items, method: d.buy.method });
+    } catch {} };
+    // Zwei Tabs mit derselben Bestellung: nacheinander prüfen und merken, sonst zählt der Kauf doppelt.
+    try { if (navigator.locks) navigator.locks.request("ic-kauf", once).catch(once); else once(); } catch { once(); }
   }
 
   // ---- Kopieren ----
@@ -96,7 +104,11 @@ function start() {
     if (!cart.items().length) { toast(t("Diese Artikel gibt es gerade nicht mehr")); location.href = "/"; return; }
     location.href = "/kasse";
   }
+  let againAt = 0;
   function again() {
+    // Doppeltipp legt sonst alles zweimal in den Warenkorb.
+    if (Date.now() - againAt < 1500) return;
+    againAt = Date.now();
     let n = 0;
     for (const { gift, ...i } of data.again || []) { cart.add(i); ev("add_to_cart", { id: i.id, a: i.a, q: i.q }); n++; }
     toast(n ? t("Wieder im Warenkorb") : t("Diese Artikel gibt es nicht mehr"), n ? ["/warenkorb", t("Ansehen")] : null);
@@ -200,7 +212,8 @@ function account() {
   input.addEventListener("input", () => {
     input.value = input.value.replace(/\D/g, "").slice(0, 6);
     if (input.hasAttribute("aria-invalid")) clear();
-    if (input.value.length === 6 && !sending) form.requestSubmit();
+    // requestSubmit fehlt in älteren Safari-Versionen (iOS 15): dann den Knopf drücken lassen.
+    if (input.value.length === 6 && !sending) form.requestSubmit ? form.requestSubmit() : form.querySelector("[type=submit]").click();
   });
   form.addEventListener("submit", async e => {
     e.preventDefault();

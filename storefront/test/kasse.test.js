@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   MAX_LINES, clampQ, parseAdd, pickAddable, infoKey, infoQuery, parseInfoQuery, feeFor, promoCode, promoRate, totals, vatOf, settle,
-  pmRows, pmKeys, klarnaOk, pmFine, orderItems, normCode, normEmail, CODE_RE, EMAIL_RE, START_RATE,
+  pmRows, pmKeys, klarnaOk, pmFine, orderItems, normCode, normEmail, CODE_RE, EMAIL_RE, START_RATE, voucherOf,
 } from "../public/js/pay-rechnen.js";
 
 const q = s => new URLSearchParams(s);
@@ -106,6 +106,17 @@ test("totals: Gutschein mit festem Betrag, mindestens 0,50 € Warenwert bleiben
   assert.equal(promoCode({ promo: 0.05, vc: { code: "TEST10", amt: 1000 } }), "TEST10");
   assert.equal(promoCode({ promo: 0.05 }), "START5");
   assert.equal(promoCode({}), "");
+});
+
+test("Gutschein aus einem beschädigten Zustand zählt nicht (keine NaN-Summe, kein fremder Code an den Server)", () => {
+  for (const vc of [{ code: "TEST10", amt: "x" }, { code: "TEST10", amt: 0 }, { code: "TEST10", amt: -500 }, { code: "<b>", amt: 1000 }, { code: 7, amt: 1000 }, { amt: 1000 }, null, "TEST10"]) {
+    assert.equal(voucherOf({ vc }), null, JSON.stringify(vc));
+    assert.equal(promoCode({ vc }), "");
+    assert.deepEqual(totals([{ unit: 5000, q: 1 }], { vc }, LIVE), { sub: 5000, discount: 0, items: 5000, fee: 249, total: 5249, vat: 0 });
+  }
+  // mit Startgeschenk daneben gilt das Startgeschenk
+  assert.equal(promoCode({ promo: 0.05, vc: { code: "TEST10", amt: "x" } }), "START5");
+  assert.equal(voucherOf({ vc: { code: "TEST10", amt: 1000 } }).code, "TEST10");
 });
 
 test("vatOf: enthaltene Mehrwertsteuer", () => {

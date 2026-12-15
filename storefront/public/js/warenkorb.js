@@ -2,7 +2,7 @@
 // Rechnung) und wird durch die Auskunft des Shop-Servers ersetzt, sobald sie eintrifft.
 import { cart, toast } from "./cart.js";
 import { ev, t } from "./shop.js";
-import { clampQ, parseAdd, pickAddable, promoCode } from "./pay-rechnen.js";
+import { clampQ, parseAdd, pickAddable, promoCode, voucherOf } from "./pay-rechnen.js";
 import { euro, fetchQuote, fieldBad, fieldClear, lastOrder, loadInfo, note, paintBon, subText, sumsOf, syncCart } from "./pay-korb.js";
 import { applyCode, removeCode } from "./pay-code.js";
 import { busy } from "./ui.js";
@@ -73,7 +73,7 @@ if (root) {
     $("[data-code-on]").hidden = !on;
     if (!on) return;
     $("[data-code-name]").textContent = promoCode(s);
-    $("[data-code-text]").textContent = s.vc && s.vc.code ? t("Gutschein: {0} Nachlass", euro(s.vc.amt)) : t("5 % Rabatt auf deinen ersten Kauf");
+    $("[data-code-text]").textContent = voucherOf(s) ? t("Gutschein: {0} Nachlass", euro(+voucherOf(s).amt)) : t("5 % Rabatt auf deinen ersten Kauf");
   }
 
   // Was den Weg zur Kasse versperrt: ausverkaufte Zeilen und eine Absage des Shop-Servers (mit dessen Begründung).
@@ -105,6 +105,10 @@ if (root) {
   function showEmpty(focus) {
     lines = []; clearTimeout(timer);
     state("empty");
+    // Wie bisher: Weg zur letzten Bestellung dieses Geräts (der Schlüssel liegt im Zustand des Geräts).
+    const keys = cart.state().keys || {}, last = Object.keys(keys).filter(id => /^IC-[\w-]+$/.test(id) && typeof keys[id] === "string").pop();
+    $("[data-last]").hidden = !last;
+    if (last) $("[data-last-a]").href = `/bestellung/${encodeURIComponent(last)}?k=${encodeURIComponent(keys[last])}`;
     if (focus) $("[data-title-empty]").focus();
   }
 
@@ -127,9 +131,10 @@ if (root) {
     note(notes, "gone", gone);
     state("full");
     drawLines(); drawCode();
+    // Erst die alte Auskunft verwerfen, dann zeichnen: Sie gehörte zu einem anderen Inhalt.
+    requote();
     const sums = paint();
     if (!viewed) { viewed = true; ev("view_cart", { value: sums.total / 100, currency: "EUR", items: lines.map(l => ({ id: l.id, name: l.x.name, a: l.a, q: l.q, price: l.x.unit / 100 })) }); }
-    requote();
   }
 
   // ---- Anzahl und Entfernen ----
@@ -139,7 +144,7 @@ if (root) {
     l.q = clampQ(q);
     cart.setQty(k, l.q);
     fillLine(nodeOf(k), l);
-    paint(); requote();
+    requote(); paint();
   }
   list.addEventListener("click", e => {
     const li = e.target.closest(".ck-line");
@@ -162,7 +167,7 @@ if (root) {
       if (!lines.length) return showEmpty(true);
       const next = list.children[Math.min(at, list.children.length - 1)];
       next?.querySelector("[data-rm]")?.focus();
-      paint(); requote();
+      requote(); paint();
     }
   });
   list.addEventListener("change", e => {
@@ -186,13 +191,13 @@ if (root) {
     if (!r.ok) return fieldBad(codeIn, r.text);
     codeIn.value = "";
     toast(r.text);
-    drawCode(); paint(); requote();
+    drawCode(); requote(); paint();
     $("[data-code-rm]").focus();
   });
   $("[data-code-rm]").addEventListener("click", () => {
     removeCode();
     toast(t("Aktionscode entfernt"));
-    drawCode(); paint(); requote();
+    drawCode(); requote(); paint();
     $("[data-code-off] summary").focus();
   });
 
@@ -241,6 +246,8 @@ if (root) {
     else if (added) toast(added === 1 ? t("Dein Artikel liegt im Warenkorb") : t("{0} Artikel liegen im Warenkorb", added));
   })();
 
+  // Code aus dem Link (?code=) ist eingetragen: Feld und Summe nachziehen.
+  addEventListener("cart:code", () => { if (root.dataset.state !== "full") return; drawCode(); requote(); paint(); });
   // Anderer Reiter hat den Warenkorb geändert, oder die Seite kommt aus dem Verlauf zurück.
   addEventListener("storage", e => { if (e.key === "instacode_v1") refresh(); });
   addEventListener("pageshow", e => { if (e.persisted) refresh(); });

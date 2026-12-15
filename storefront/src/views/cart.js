@@ -40,7 +40,7 @@ export const bonBox = (ctx, { foot = "" } = {}) => {
   <div class="bon-row" data-row="fee"><span><a href="/preise">${t("Servicegebühr")}</a> ${t("je Bestellung")}</span><b data-v="fee">–</b></div>
   <div class="bon-row bon-sum"><span>${t("Summe")}</span><b data-v="total">–</b></div>
   ${cat.vat ? html`<div class="bon-row bon-note" data-row="vat" hidden><span>${t("darin {0} % MwSt.", vat)}</span><b data-v="vat"></b></div>` : ""}
-  <p class="bon-foot">${cat.vat ? t("inkl. {0} % MwSt.", vat) : t("inkl. MwSt.")} · ${t("Code per E-Mail {0}", deliveryText(cat.config, t))}</p>
+  <p class="bon-foot">${cat.vat ? t("Preise inklusive {0} % MwSt.", vat) : t("Preise inklusive MwSt.")} ${t("Der Code kommt per E-Mail, {0}.", deliveryText(cat.config, t))}</p>
   <p class="bon-foot" data-row="pending" hidden>${t("Den Code prüfen wir beim Bestellen endgültig. Gilt er nicht, siehst du vor dem Bezahlen die neue Summe.")}</p>
   <p class="bon-foot" data-row="changed" hidden>${t("Ein Preis hat sich gerade geändert. Es gilt die Summe.")}</p>
   ${foot}
@@ -72,6 +72,8 @@ export const codeBox = t => html`<div class="ck-code" data-code>
 
 export function cartPage(ctx) {
   const { t, cat } = ctx, cfg = cat.config;
+  // Die Seite selbst ist für alle gleich, aber ihr Inhalt hängt am Gerät: nie aufbewahren (wie Kasse und Bestellung).
+  ctx.noStore = true;
   const best = cat.pick(cfg.best, 14).filter(p => p.cat !== "topup").slice(0, 12);
   const shelf = best.length >= 3 ? best : cat.listed.filter(p => p.cat !== "topup" && p.hot).slice(0, 12);
   const names = payNames(cfg);
@@ -109,6 +111,7 @@ export function cartPage(ctx) {
         <a class="btn btn-go btn-wide" href="/kategorien">${t("Zum Sortiment")}</a>
         <a class="btn btn-wide" href="/aufladen">${icon("phone")}${t("Handy aufladen")}</a>
       </div>
+      <p class="ck-last" data-last hidden><a class="link" href="/konto/bestellungen" data-last-a>${t("Letzte Bestellung ansehen")}</a></p>
     </div>
     ${shelf.length ? html`<div class="board ck-board">${rackRow(ctx, { title: t("Meistgekauft"), more: [t("Alle Marken"), "/marken"], items: shelf })}</div>` : ""}
   </div>

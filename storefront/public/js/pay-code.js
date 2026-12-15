@@ -33,6 +33,7 @@ export function codeFromLink() {
     if (!c || !CODE_RE.test(c)) return;
     u.searchParams.delete("code");
     history.replaceState(history.state, "", u.pathname + u.search + u.hash);
-    setTimeout(() => applyCode(c).then(r => { if (r.ok) toast(r.text); }), 600);
+    // Warenkorb und Kasse zeichnen Code und Summe neu, sobald er eingetragen ist (Ereignis „cart:code“).
+    setTimeout(() => applyCode(c).then(r => { if (r.ok) { toast(r.text); dispatchEvent(new Event("cart:code")); } }), 600);
   } catch {}
 }

@@ -82,6 +82,7 @@ export async function checkout(ctx, req, res) {
     <form class="ck-form" data-form data-when="full" novalidate hidden>
       <section class="ck-step" aria-labelledby="ckH1">
         <h2 class="ck-h" id="ckH1"><span class="ck-n" aria-hidden="true">1</span>${t("E-Mail für deine Codes")}</h2>
+        ${me.user ? "" : html`<p class="ck-acc">${t("Schon Kunde?")} <a class="link" href="/login?r=%2Fkasse">${t("Anmelden")}</a></p>`}
         <div class="ck-mailok" data-mail-fixed hidden>
           ${icon("check")}
           <p><small>${t("Codes und Rechnung gehen an")}</small><b data-mail-show></b></p>

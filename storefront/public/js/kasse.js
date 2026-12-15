@@ -166,8 +166,9 @@ if (root) {
     lines = r.lines;
     if (r.klarna) klarna = r.klarna;
     state("full");
-    drawMail(); drawPm(); paint();
-    requote();
+    // Neuer Inhalt: alte Auskunft und ein früher vom Server genannter Betrag gelten nicht mehr.
+    forced = null;
+    drawMail(); drawPm(); requote(); paint();
     return true;
   }
 
@@ -176,7 +177,9 @@ if (root) {
   async function returned() {
     const left = takeLeft(), o = await lastOrder();
     if (!o) return false;
-    if (o.paid) { location.replace(o.url); return true; }
+    // Bezahlt und nichts Neues im Warenkorb: weiter zur Bestellung. Kam danach etwas dazu, geht es hier damit weiter.
+    if (o.paid && !o.rest) { location.replace(o.url); return true; }
+    if (o.paid) { note(notes, "last", t("Deine Bestellung {0} ist bezahlt.", o.id), { kind: "ok", link: [o.url, t("Bestellung ansehen")] }); return false; }
     const see = [o.url, t("Bestellung ansehen")];
     if (o.status === "payment_pending") note(notes, "last", t("Für deine Bestellung {0} läuft schon eine Zahlung. Bitte bestell nicht noch einmal, bevor du dort nachgesehen hast.", o.id), { link: see });
     else if (o.fail) note(notes, "last", t("Die Zahlung für Bestellung {0} hat nicht geklappt. Es wurde nichts abgebucht. Du kannst es hier noch einmal versuchen oder eine andere Zahlungsart nehmen.", o.id), { kind: "bad" });
@@ -195,7 +198,7 @@ if (root) {
       // Preis oder Nachlass stimmen nicht mehr: Der Server nennt den Betrag, der jetzt gilt. Den zeigen, dann neu bestellen.
       if (/Rabattcode/.test(msg)) removeCode();
       forced = typeof d.total === "number" && d.total > 0 ? d.total : null;
-      quote = null; paint(); requote();
+      quote = null; requote(); paint();
       return fail(t(msg), { at: bon });
     }
     if (x && x.status === 403 && /bestätige/.test(msg)) {
@@ -206,6 +209,8 @@ if (root) {
       drawMail();
       return fail(t(msg), { at: $("[data-ev]") });
     }
+    // Abgelaufene Anmeldung oder Konto verlangt: anmelden und zurück in die Kasse.
+    if (x && x.status === 401) return fail(t(msg || "Bitte melde dich an."), { link: ["/login?r=%2Fkasse", t("Anmelden")] });
     if (x && x.status === 400 && /ausverkauft|nur noch|gibt es nicht mehr|Ungültiger Betrag/.test(msg)) {
       refresh();
       return fail(t(msg), { link: ["/warenkorb", t("Warenkorb ändern")] });
@@ -280,6 +285,8 @@ if (root) {
   })();
 
   addEventListener("storage", e => { if (e.key === "instacode_v1" && !sending && !sheetOpen()) refresh(); });
+  // Code aus dem Link (?code=) ist eingetragen: Summe mit Nachlass zeigen, sonst ginge ein anderer Betrag an den Server.
+  addEventListener("cart:code", () => { if (!lines.length) return; forced = null; requote(); paint(); });
   // Aus dem Verlauf zurück (zum Beispiel von der Seite eines Zahlungsanbieters): Knopf entsperren, Stand der Zahlung klären.
   addEventListener("pageshow", async e => {
     if (!e.persisted) return;

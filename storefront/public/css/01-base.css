@@ -89,3 +89,12 @@ mark{background:var(--marker);color:var(--ink);padding:0 .2em;border-radius:3px}
   *,*::before,*::after{animation:none!important;transition:none!important}
   @view-transition{navigation:none}
 }
+
+/* Schließen-Knopf in Blättern: <button class="top-btn"> sieht aus wie das Symbol in der Kopfzeile (ohne Knopf-Rahmen des Browsers) */
+button.top-btn{padding:0;border:0;background:none;color:inherit}
+/* Sehr schmale Handys (320 px): Schriftzug etwas kleiner, damit Kopfzeile und vier Symbole ohne Querscrollen passen */
+@media (max-width:359px){.top{padding-inline-start:12px}.brand{font-size:27px}}
+/* Tippziele in Kopf und Fuß mindestens 44 px hoch (DESIGN.md), auch bei 320 px und einzeiligen Links */
+.brand{display:inline-flex;align-items:center;min-height:44px}
+.foot-cols a{display:flex;align-items:center;min-height:44px;padding-block:4px}
+.foot-lang a{display:inline-flex;align-items:center;min-height:44px}

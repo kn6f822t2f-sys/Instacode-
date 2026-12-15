@@ -10,6 +10,8 @@
 .ck-fine .i{width:18px;height:18px;margin-top:1px}
 .ck-board{margin-top:34px}
 .ck-empty .buy-actions{margin-top:26px}
+.ck-last{margin-top:18px;font-weight:600}
+.ck-last .link{display:inline-flex;align-items:center;min-height:44px}
 
 /* Artikel im Warenkorb: Karte, Name, Betrag, darunter Anzahl und Zeilensumme */
 .ck-lines{margin-top:20px;border-top:2px solid var(--ink)}
@@ -64,6 +66,8 @@
 .ck-step .ck-bon{margin-top:0}
 .ck-h{display:flex;align-items:center;gap:10px;font:800 31px/1 var(--f-cond)}
 .ck-n{display:grid;place-items:center;flex:none;width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;background:var(--marker);font:800 20px/1 var(--f-cond)}
+.ck-acc{margin-top:-8px;font-size:15px}
+.ck-acc .link{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .ck-mailok{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:58px;padding:8px 6px 8px 14px;border:2px solid var(--ok);border-radius:13px}
 .ck-mailok>.i{color:var(--ok)}
 .ck-mailok p{display:grid;min-width:0}

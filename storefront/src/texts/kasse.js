@@ -37,6 +37,8 @@ export default [
   "Die Kasse lädt gerade nicht. Dein Warenkorb ist noch da. Bitte lade die Seite neu.",
   "Neu laden",
   "Warenkorb ändern",
+  "Anmelden",
+  "Bitte melde dich an.",
   "Bitte bestätige zuerst deine E-Mail-Adresse mit dem Code.",
   "Bitte setz den Haken bei AGB und sofortiger Lieferung.",
   "Zahlungen sind noch nicht eingerichtet. Bitte versuch es später erneut.",

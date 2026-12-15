@@ -2,7 +2,7 @@
 // dann maßgeblich vom Shop-Server über POST /api/quote), Bon zeichnen, bezahlte Bestellung erkennen.
 import { cart } from "./cart.js";
 import { api, boot, money, t } from "./shop.js";
-import { MAX_LINES, clampQ, infoKey, infoQuery, orderItems, promoCode, settle, totals, EMAIL_RE } from "./pay-rechnen.js";
+import { MAX_LINES, clampQ, infoKey, infoQuery, orderItems, promoCode, settle, totals, voucherOf, EMAIL_RE } from "./pay-rechnen.js";
 
 export const cfg = { fee: boot.fee, feeT: boot.feeT, vat: boot.vat };
 export const euro = cents => money((cents || 0) / 100);
@@ -78,8 +78,10 @@ export const rowText = l => `${l.q} × ${l.x.name}${l.x.label && l.x.label !== l
 export function subText(l, { where = false } = {}) {
   const parts = [l.x.label];
   if (where && l.x.where) parts.push(l.x.where);
-  if (l.phone) parts.push(String(l.phone));
-  if (l.gift && l.gift.to) parts.push(t("Geschenk an {0}", String(l.gift.to)));
+  // Rufnummer und Adresse bleiben auch auf Arabisch von links nach rechts (Unicode-Isolierung, Text bleibt Text).
+  const ltr = v => "\u2066" + String(v) + "\u2069";
+  if (l.phone) parts.push(ltr(l.phone));
+  if (l.gift && l.gift.to) parts.push(t("Geschenk an {0}", ltr(l.gift.to)));
   return parts.filter(Boolean).join(", ");
 }
 
@@ -91,7 +93,9 @@ export function paintBon(root, lines, sums, { detail = false } = {}) {
   if (!root) return;
   const state = cart.state(), box = root.querySelector("[data-bon-lines]");
   if (box) box.replaceChildren(...lines.map(l => {
-    const row = el("div", "bon-row"), left = el("span", "", rowText(l));
+    // <bdi>: „2 × Steam 20 €“ bleibt auch auf Arabisch in seiner Reihenfolge.
+    const row = el("div", "bon-row"), left = el("span");
+    left.append(el("bdi", "", rowText(l)));
     if (detail) { const s = subText({ ...l, x: { ...l.x, label: "" } }, { where: true }); if (s) left.append(el("small", "ck-bon-sub", s)); }
     row.append(left, el("b", "", euro(l.x.unit * l.q)));
     return row;
@@ -102,7 +106,7 @@ export function paintBon(root, lines, sums, { detail = false } = {}) {
   show("sub", sums.discount > 0);
   set("sub", euro(sums.sub));
   show("discount", sums.discount > 0);
-  set("discountLabel", state.vc && state.vc.code ? t("Gutschein {0}", String(state.vc.code)) : t("Rabatt (5 %, Startgeschenk)"));
+  set("discountLabel", voucherOf(state) ? t("Gutschein {0}", voucherOf(state).code) : t("Rabatt (5 %, Startgeschenk)"));
   set("discount", "−" + euro(sums.discount));
   show("fee", sums.fee > 0);
   set("fee", euro(sums.fee));
@@ -114,7 +118,9 @@ export function paintBon(root, lines, sums, { detail = false } = {}) {
 }
 
 // Kommt jemand nach der Zahlung zurück (Zurück-Taste, Rückkehr vom Anbieter): Stand der letzten Bestellung dieses
-// Warenkorbs holen. Bezahlt → Warenkorb leeren (wie bisher die Bestellseite). Liefert null oder { id, url, status, fail }.
+// Warenkorbs holen. Bezahlt → die bestellten Zeilen aus dem Warenkorb nehmen. Was danach dazukam, bleibt liegen
+// (ohne gemerkte Zeilen, etwa bei Bestellungen aus dem bisherigen Shop, wird wie bisher alles geleert).
+// Liefert null oder { id, url, status, paid, rest (Zeilen, die noch im Warenkorb liegen), fail }.
 export async function lastOrder() {
   const s = cart.state(), id = s.cartOrder, key = id && s.keys && s.keys[id];
   if (!id || !key) return null;
@@ -123,15 +129,21 @@ export async function lastOrder() {
   try { o = (await api(`/orders/${encodeURIComponent(id)}?k=${encodeURIComponent(key)}`)).order; }
   catch (x) { if (x.status === 404) cart.patch({ cartOrder: null }); return null; }
   if (!o) return null;
-  if (["processing", "delivered"].includes(o.status)) { cart.patch({ cart: [], promo: 0, vc: null, cartOrder: null }); return { id, url, status: o.status, paid: true }; }
-  if (["canceled", "refunded"].includes(o.status)) { cart.patch({ cartOrder: null }); return null; }
+  if (["processing", "delivered"].includes(o.status)) {
+    const done = new Set(Array.isArray(s.cartKeys) ? s.cartKeys : []);
+    const rest = done.size ? cart.items().filter(i => !done.has(i.k)) : [];
+    cart.patch({ cart: rest, promo: 0, vc: null, cartOrder: null, cartKeys: null });
+    return { id, url, status: o.status, paid: true, rest: rest.length };
+  }
+  if (["canceled", "refunded"].includes(o.status)) { cart.patch({ cartOrder: null, cartKeys: null }); return null; }
   return { id, url, status: o.status, paid: false, fail: o.pay_fail || null };
 }
 
 // Schlüssel der Bestellung merken (wie bisher im Zustand des Geräts): Die Bestellseite findet sie damit wieder.
+// Dazu, welche Zeilen bestellt wurden (cartKeys), damit nach der Zahlung nur diese aus dem Warenkorb verschwinden.
 export function rememberOrder(r) {
   const s = cart.state();
-  cart.patch({ keys: { ...(s.keys || {}), [r.id]: r.key }, cartOrder: r.id });
+  cart.patch({ keys: { ...(s.keys || {}), [r.id]: r.key }, cartOrder: r.id, cartKeys: cart.items().map(i => i.k).filter(Boolean) });
 }
 export const orderUrl = r => `/bestellung/${encodeURIComponent(r.id)}?k=${encodeURIComponent(r.key)}`;
 

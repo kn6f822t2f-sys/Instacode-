@@ -1,5 +1,6 @@
 /* Bestellseite: Stand, Codes, Kassenbon. Ruhig und eindeutig – hier bekommt die Käuferin ihren Code. */
-.or{padding-bottom:8px}
+/* Lange Wörter (E-Mail-Adresse, Produktname, Code) umbrechen, statt die Seite breiter zu machen: Sonst zoomt das Handy heraus */
+.or{padding-bottom:8px;overflow-wrap:anywhere}
 .or-head .page-lead{max-width:none}
 /* Überschriften bekommen den Fokus nur vom Skript (neuer Stand, Konto fertig): ohne Rahmen */
 .or [data-or-title]:focus,.or .or-h:focus{outline:0;box-shadow:none}
@@ -79,7 +80,7 @@
 .or-sup{font-size:15px;color:var(--ink-2)}
 
 @media (min-width:480px){
-  .or-code .code{grid-template-columns:1fr auto;padding:12px 12px 12px 16px}
+  .or-code .code{grid-template-columns:1fr auto;padding:12px;padding-inline-start:16px}
   .or-code .code-val{text-align:start}
   .or-retry{grid-template-columns:1fr 1fr}
 }

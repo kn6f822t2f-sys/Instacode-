@@ -26,11 +26,16 @@ const ORDERS = {
   "IC-CANC0001": () => make("IC-CANC0001", "canceled", [item("steam", "Steam", 2000, 1)]),
   "IC-REFU0001": () => make("IC-REFU0001", "refunded", [item("steam", "Steam", 2000, 1)], paid),
   "IC-HOLD0001": () => make("IC-HOLD0001", "on_hold", [item("steam", "Steam", 2000, 1)], paid),
+  "IC-RABA0001": () => make("IC-RABA0001", "delivered", [item("steam", "Steam", 2000, 1, { codes: ["RABATT-CODE-1"] })], { ...done, discount: 300, total: 1849 }),
+  "IC-RELO0001": () => make("IC-RELO0001", "delivered", [item("rlkarte", "Reloadly Karte", 1000, 1, { codes: ["RL-CODE-1"] })], done),
+  "IC-TEIL0001": () => make("IC-TEIL0001", "delivered", [item("steam", "Steam", 2000, 4, { codes: ["TEIL-1", "TEIL-2"] }), item("steam", "Steam", 1000, 2, { codes: ["TEIL-3"] })], done),
+  "IC-KAPU0001": () => ({ ...make("IC-KAPU0001", "delivered", [], done), items: [null] }), // unerwartete Daten vom Shop-Server
 };
 const CATALOG = { products: [
   { id: "steam", name: "Steam", cat: "gaming", type: "card", amts: [10, 20, 50], px: { 10: 10, 20: 20, 50: 50 }, bg: "#171A21", fg: "#fff", region: "DE", ru: { url: "https://store.steampowered.com/account/redeemwalletcode", label: "Steam-Guthaben einlösen" } },
   { id: "fc-ps5", name: "Fussball 26", cat: "keys", type: "key", plat: "ps5", amts: [69.99], labels: ["PS5-Key"], px: { 69.99: 69.99 }, bg: "#0B3D2E", fg: "#fff", region: "EU" },
   { id: "lyca", name: "Lycamobile", cat: "topup", type: "topup", amts: [15], px: { 15: 15 }, bg: "#262A5B", fg: "#fff", region: "DE" },
+  { id: "rlkarte", name: "Reloadly Karte", cat: "shopping", type: "card", rl: true, amts: [10], px: { 10: 10 }, bg: "#333", fg: "#fff", region: "DE" },
 ] };
 const CONFIG = { vat: 0, fee: 149, deliv: { mode: "manual", text: "bis zu 24 Stunden", share: 0 }, methods: ["card"], support: "info@instantcodes.de" };
 
@@ -44,6 +49,7 @@ before(async () => {
     if (url.pathname === "/api/config") return json(200, CONFIG);
     if (url.pathname === "/api/stock") return json(200, { soldout: {} });
     if (url.pathname === "/api/me") return json(200, { user: /ic_sess=gut/.test(req.headers.cookie || "") ? USER : null });
+    if (url.pathname === "/api/product/rlkarte") return json(200, { redeem: "<p>Öffne die App des Händlers.</p>Tippe auf „Einlösen“!\nGib den Code ein.", desc: null });
     const m = /^\/api\/orders\/([^/]+)$/.exec(url.pathname);
     if (!m) return false;
     if (m[1] === "IC-BOOM0001") return json(500, { error: "kaputt" });
@@ -95,6 +101,49 @@ test("ein Code: Hauptknopf ist das Kopieren, Überschrift in der Einzahl", async
   assert.equal((body.match(/btn-go/g) || []).length, 1);
   assert.match(body, /btn btn-s btn-go" type="button" data-or-copy="oc1"/);
   assert.match(body, /data-or-go="oc1"/);
+  assert.match(body, /id="oc1l">Code</, "einzelner Code heißt „Code“, die Überschrift sagt schon „Dein Code“");
+});
+
+test("fehlende Codes: ehrliche Zahl, ein fehlender Code in der Einzahl", async () => {
+  const { body } = await page("IC-TEIL0001");
+  assert.match(body, /Hier fehlen noch 2 Codes\. Schreib uns/);
+  assert.match(body, /Hier fehlt noch ein Code\. Schreib uns/);
+});
+
+test("lange Wörter brechen um, statt die Handyseite breiter zu machen", async () => {
+  const { body } = await page("IC-ONE00001");
+  const css = await (await site.get(body.match(/href="(\/_\/[^"]+\/app\.css)"/)[1])).text();
+  assert.match(css, /\.or\{[^}]*overflow-wrap:anywhere/);
+});
+
+test("Rabatt im Bon: Minus vorn, auch von rechts nach links", async () => {
+  let { body } = await page("IC-RABA0001");
+  assert.match(body, /<b>−3,00\s€<\/b>/);
+  ({ body } = await get(`/bestellung/IC-RABA0001?k=${KEY}&hl=ar`));
+  assert.match(body, /<b>\u200f\u200e-3\.00\s€<\/b>/, "Intl setzt die Richtungszeichen");
+  assert.ok(!/−[^<]*€/.test(body), "kein vorangestelltes Minus, das ans Zeilenende wandert");
+});
+
+test("Reloadly-Produkt: Einlöse-Schritte vom Shop-Server, eine Stunde gemerkt", async () => {
+  shop.seen.length = 0;
+  const { body } = await page("IC-RELO0001");
+  assert.match(body, /<li>Öffne die App des Händlers\.<\/li><li>Tippe auf „Einlösen“!<\/li><li>Gib den Code ein\.<\/li>/);
+  assert.ok(!body.includes("<p>Öffne"), "Auszeichnung des Shops wird entfernt");
+  await page("IC-RELO0001");
+  assert.equal(shop.seen.filter(q => q.path === "/api/product/rlkarte").length, 1, "zweiter Aufruf aus dem Zwischenspeicher");
+  const other = await page("IC-ONE00001");
+  assert.match(other.body, /Wähle „Code einlösen“ oder „Guthaben aufladen“\./, "andere Produkte: allgemeine Schritte");
+});
+
+test("Darstellung scheitert: bisherige Seite des Shops, Schlüssel nicht im Protokoll", async () => {
+  const { r, body } = await page("IC-KAPU0001");
+  assert.equal(r.status, 200);
+  assert.match(body, /ALT:\/bestellung\/IC-KAPU0001/);
+  assert.match(site.log(), /\[bestellung\] Darstellung fehlgeschlagen: TypeError/);
+  const p = await get(`/_/bestellung/IC-KAPU0001/stand?k=${KEY}&sk=processing`);
+  assert.equal(p.r.status, 503);
+  assert.deepEqual(JSON.parse(p.body), { retry: true });
+  assert.ok(!site.log().includes(KEY), "Schlüssel im Protokoll");
 });
 
 test("bezahlt, wartet auf Lieferung: Lieferzeit aus den Einstellungen, kein „sofort“", async () => {
@@ -188,6 +237,9 @@ test("Nachsehen: gleicher Stand ohne HTML, neuer Stand mit HTML, weg ist weg", a
   assert.equal(r.headers.get("cache-control"), "no-store");
   let j = JSON.parse(body);
   assert.deepEqual({ sk: j.sk, status: j.status, html: j.html }, { sk: "processing", status: "processing", html: undefined });
+  shop.seen.length = 0;
+  await get(`/_/bestellung/IC-PROC0001/stand?k=${KEY}&sk=processing`, { cookie: "ic_sess=gut" });
+  assert.deepEqual(shop.seen.map(q => q.path), ["/api/orders/IC-PROC0001"], "gleicher Stand: nur eine Anfrage an den Shop-Server");
   ({ body } = await get(`/_/bestellung/IC-DONE0001/stand?k=${KEY}&sk=processing`));
   j = JSON.parse(body);
   assert.equal(j.sk, "delivered");

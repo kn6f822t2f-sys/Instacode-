@@ -8,7 +8,7 @@ import { html, raw } from "../html.js";
 import { page } from "./layout.js";
 import { cardFace } from "./card.js";
 import { icon } from "./icons.js";
-import { SHOP_ORIGIN, SHOP_HOST, shopFetch } from "../shop.js";
+import { SHOP_ORIGIN, SHOP_HOST, shopFetch, getProductText } from "../shop.js";
 
 // Bewertungsanfrage per E-Mail anbieten? Im Shop sind Bewertungen auf Wunsch des Inhabers abgeschaltet
 // (dort fest „SOCIAL=false“), also bleibt das Kästchen aus, bis es hier eingeschaltet wird.
@@ -32,8 +32,8 @@ const REDEEM = {
   rockstar: ["Öffne den Rockstar Games Launcher und melde dich an.", "Gehe zu „Einstellungen“ und dann „Code einlösen“.", "Gib den Code ein und starte den Download."],
   pc: ["Öffne minecraft.net/redeem.", "Melde dich mit deinem Microsoft-Konto an.", "Gib den Code ein und lade das Spiel herunter."],
 };
-// Dieselben Schritte wie auf der Produktseite (dort nicht exportiert).
-const redeemSteps = (p, name, t) => p && p.type === "key" && REDEEM[p.plat] ? REDEEM[p.plat].map(s => t(s))
+// Dieselben Schritte wie auf der Produktseite (dort nicht exportiert); text = Schritte des Shops (Reloadly, siehe unten).
+const redeemSteps = (p, name, t, text) => text && text.length ? text : p && p.type === "key" && REDEEM[p.plat] ? REDEEM[p.plat].map(s => t(s))
   : [t("Öffne den Dienst oder die App von {0}.", name), p && p.type === "sub" ? t("Wähle in deinem Konto „Code einlösen“ oder „Abo verlängern“.") : t("Wähle „Code einlösen“ oder „Guthaben aufladen“."), t("Gib den Code ein und bestätige.")];
 
 // ---- Bestellung lesen ----
@@ -72,6 +72,25 @@ export function orderState(o, { late = false, now = Date.now() } = {}) {
 export function splitCode(c) {
   const m = String(c).match(/^(.*?)\s*·\s*PIN\s*(.+)$/);
   return m ? { code: m[1], pin: m[2] } : { code: String(c), pin: null };
+}
+
+// Reloadly-Produkte (p.rl): Die Einlöse-Schritte kommen wie im Shop aus /api/product/<id>, je Produkt eine Stunde gemerkt.
+// Höchstens 2 s warten: Die Codes sind wichtiger als die Anleitung, sonst gelten die allgemeinen Schritte.
+const rlSteps = new Map();
+export const parseSteps = s => String(s || "").replace(/<[^>]+>/g, " ").split(/(?<=[.!])\s+|\n+|\r+/).map(x => x.trim()).filter(x => x.length > 2).slice(0, 8);
+async function redeemTexts(cat, o) {
+  const ids = o.status !== "delivered" ? [] : [...new Set(o.items.filter(i => ownCodes(o, i).length && cat.get(i.brand)?.rl).map(i => i.brand))];
+  const out = {};
+  await Promise.all(ids.map(async id => {
+    const hit = rlSteps.get(id);
+    if (hit && Date.now() - hit.at < 3600e3) return (out[id] = hit.v);
+    const j = await Promise.race([getProductText(id), new Promise(r => setTimeout(r, 2000, null).unref?.())]);
+    if (!j || !("redeem" in j)) return; // keine Antwort: nicht merken, beim nächsten Mal neu fragen
+    if (rlSteps.size > 500) rlSteps.clear();
+    rlSteps.set(id, { at: Date.now(), v: parseSteps(j.redeem) });
+    out[id] = rlSteps.get(id).v;
+  }));
+  return out;
 }
 
 const when = (t, ts) => Number.isFinite(+ts) && +ts > 0 ? html`<time datetime="${new Date(+ts).toISOString()}" data-or-time>${new Date(+ts).toLocaleString(t.locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Berlin" })}</time>` : "";
@@ -118,7 +137,7 @@ function headline(ctx, o, st) {
       return [t("Deine Bestellung ist geliefert"), ""];
     }
     case "canceled": return [t("Bestellung storniert"), t("Die Zahlung wurde nicht abgeschlossen. Es wurde nichts abgebucht.")];
-    case "refunded": return [t("Bestellung erstattet"), t("Wir konnten leider nicht liefern und haben den Betrag erstattet. Je nach Zahlungsart ist das Geld in wenigen Werktagen wieder auf deinem Konto.")];
+    case "refunded": return [t("Bestellung erstattet"), t("Wir konnten leider nicht liefern und haben den Betrag erstattet. Je nach Zahlungsart kann es einige Werktage dauern, bis das Geld wieder auf deinem Konto ist.")];
     default: return [t("Bestellung {0}", o.id), t("Den aktuellen Stand erfährst du bei uns. Schreib uns mit deiner Bestellnummer.")];
   }
 }
@@ -145,7 +164,7 @@ function codeBlock(t, id, label, value, { go = false, aria } = {}) {
   <div class="code"><span class="code-val" id="${id}" translate="no"><bdi dir="ltr">${value}</bdi></span><button class="btn btn-s${go ? " btn-go" : ""}" type="button" data-or-copy="${id}" aria-label="${aria}" hidden>${icon("copy")}<span data-or-copy-text>${t("Kopieren")}</span></button></div></div>`;
 }
 
-function codesSection(ctx, o) {
+function codesSection(ctx, o, texts = {}) {
   const { t, cat } = ctx;
   const total = o.items.reduce((s, i) => s + ownCodes(o, i).length, 0);
   const test = o.items.some(i => ownCodes(o, i).some(c => /^TEST-/.test(c)));
@@ -157,14 +176,17 @@ function codesSection(ctx, o) {
     if (isTopup(i)) inner = html`<p class="msg msg-ok">${icon("check")}<span>${t("Guthaben wurde auf {0} gebucht.", ltr(i.phone))}</span></p>`;
     else if (i.gift_to) inner = html`<p class="msg msg-ok">${icon("check")}<span>${t("Der Code wurde an {0} gesendet.", i.gift_to)}</span></p>`;
     else inner = html`${codes.map((c, j) => {
-      const { code, pin } = splitCode(c), id = "oc" + (++n), label = many ? t("Code {0} von {1}", j + 1, codes.length) : t("Dein Code");
+      // Einzelner Code: „Code“ statt „Dein Code“, die Überschrift darüber sagt es schon.
+      const { code, pin } = splitCode(c), id = "oc" + (++n), label = many ? t("Code {0} von {1}", j + 1, codes.length) : t("Code");
       return html`${codeBlock(t, id, label, code, { go: n === 1, aria: many ? t("Code {0} von {1} kopieren", j + 1, codes.length) : t("Code kopieren") })}${pin ? codeBlock(t, id + "p", t("PIN"), pin, { aria: t("PIN kopieren") }) : ""}`;
     })}
-    ${codes.length < (+i.qty || 1) ? html`<p class="msg msg-bad">${icon("info")}<span>${codes.length ? t("Hier fehlt noch ein Code. Schreib uns mit deiner Bestellnummer, wir kümmern uns darum.") : t("Für diesen Artikel steht hier noch kein Code. Schreib uns mit deiner Bestellnummer, wir kümmern uns darum.")}</span></p>` : ""}
+    ${codes.length < (+i.qty || 1) ? html`<p class="msg msg-bad">${icon("info")}<span>${!codes.length ? t("Für diesen Artikel steht hier noch kein Code. Schreib uns mit deiner Bestellnummer, wir kümmern uns darum.")
+      : (+i.qty || 1) - codes.length > 1 ? t("Hier fehlen noch {0} Codes. Schreib uns mit deiner Bestellnummer, wir kümmern uns darum.", (+i.qty || 1) - codes.length)
+      : t("Hier fehlt noch ein Code. Schreib uns mit deiner Bestellnummer, wir kümmern uns darum.")}</span></p>` : ""}
     ${codes.length ? html`<div class="or-redeem">
       ${p && p.ru && p.ru.url ? html`<a class="btn btn-s" href="/go/${p.id}" target="_blank" rel="noopener noreferrer"${codes.length === 1 ? html` data-or-go="oc${n}"` : ""}>${t("Jetzt einlösen")}${icon("ext")}<span class="vh"> (${t("öffnet ein neues Fenster")})</span></a>` : ""}
       <details class="or-how"${how++ ? "" : raw(" open")}><summary>${t("So löst du den Code ein")}${icon("down")}</summary>
-        <ol class="redeem">${redeemSteps(p, i.name, t).map(s => html`<li>${s}</li>`)}</ol>
+        <ol class="redeem">${redeemSteps(p, i.name, t, texts[i.brand]).map(s => html`<li>${s}</li>`)}</ol>
         <p><a class="link" href="/hilfe">${t("Klappt nicht? Hilfe beim Einlösen")}</a></p>
       </details>
     </div>` : ""}`;
@@ -187,6 +209,7 @@ function receipt(ctx, o, st) {
     : [{ delivered: "pill-ok", canceled: "pill-bad", refunded: "" }[o.status] ?? "pill-wait", st.known ? t(STATUS[o.status]) : t("Stand unklar")];
   const pay = st.fail || st.late || o.status === "canceled" ? t("nicht bezahlt") : o.status === "refunded" ? t("erstattet") : st.paid ? t("bezahlt über Stripe") : t("noch offen");
   const vat = +cat.config.vat || 0;
+  // Rabatt mit Minus: Von rechts nach links setzt Intl die Richtungszeichen selbst, sonst wandert das Minus ans Ende.
   return html`<section class="bon or-bon" aria-labelledby="orBonH">
   <header class="or-bon-top">
     <p class="or-bon-shop"><span aria-hidden="true">instantcodes</span><span class="or-print"> ${t("Beleg zur Bestellung {0}", o.id)}</span></p>
@@ -206,7 +229,7 @@ function receipt(ctx, o, st) {
   </ul>
   <div class="or-sums">
     ${o.discount || o.fee ? html`<div class="bon-row"><span>${t("Zwischensumme")}</span><b>${cents(t, o.subtotal)}</b></div>` : ""}
-    ${o.discount ? html`<div class="bon-row"><span>${t("Rabatt")}</span><b dir="ltr">−${cents(t, o.discount)}</b></div>` : ""}
+    ${o.discount ? html`<div class="bon-row"><span>${t("Rabatt")}</span><b>${t.rtl ? cents(t, -o.discount) : "−" + cents(t, o.discount)}</b></div>` : ""}
     ${o.fee ? html`<div class="bon-row"><span><a href="/preise">${t("Servicegebühr")}</a></span><b>${cents(t, o.fee)}</b></div>` : ""}
     <div class="bon-row bon-sum"><span>${t("Summe")}</span><b>${cents(t, o.total)}</b></div>
     ${o.vat ? html`<div class="bon-row bon-note"><span>${vat ? t("darin {0} % MwSt.", String(vat).replace(".", ",")) : t("darin MwSt.")}</span><span>${cents(t, o.vat)}</span></div>` : ""}
@@ -224,7 +247,7 @@ const againItems = (cat, o) => o.items.map(i => {
 }).filter(Boolean);
 
 // ---- Der Teil der Seite, der sich mit dem Stand ändert (das Skript tauscht genau diesen Block) ----
-export function orderLive(ctx, o, { late = false, user = null } = {}) {
+export function orderLive(ctx, o, { late = false, user = null, texts = {} } = {}) {
   const { t, cat } = ctx, st = orderState(o, { late });
   const [title, lead] = headline(ctx, o, st);
   const retry = !!st.fail || st.late || o.status === "canceled";
@@ -244,7 +267,7 @@ export function orderLive(ctx, o, { late = false, user = null } = {}) {
   ${st.wait && st.known || (retry && o.status !== "canceled") ? html`<p class="or-auto" data-or-auto hidden><span class="spin" aria-hidden="true"></span><span data-or-auto-text>${t("Diese Seite aktualisiert sich von selbst.")}</span></p>
   <noscript><p class="or-auto"><a class="link" href="">${t("Seite neu laden")}</a> ${t("zeigt den neuesten Stand.")}</p></noscript>` : ""}
 </header>
-${st.done ? codesSection(ctx, o) : ""}
+${st.done ? codesSection(ctx, o, texts) : ""}
 ${receipt(ctx, o, st)}
 <div class="or-acts">
   ${st.paid && o.status !== "refunded" ? html`<button class="btn btn-s" type="button" data-or-print hidden>${t("Beleg drucken")}</button>
@@ -343,17 +366,25 @@ export async function order(ctx, req, res) {
   if (!ID.test(id)) return problemPage(ctx, id.replace(/[^\w-]/g, "").slice(0, 40) || "-", 404, null);
   const [got, user] = await Promise.all([readOrder(req, id, key), signedIn(req)]);
   if (!got.order) return problemPage(ctx, id, got.status === 404 || got.status === 400 ? 404 : 502, user);
-  const o = got.order, st = orderState(o);
-  const sup = cat.config.support || "info@instantcodes.de";
-  const closed = o.status === "canceled" || o.status === "refunded";
-  const body = html`<div class="page or stack-l" data-or-root data-id="${o.id}">
-${orderLive(ctx, o, { user })}
+  const o = got.order;
+  try {
+    const st = orderState(o), texts = await redeemTexts(cat, o);
+    const sup = cat.config.support || "info@instantcodes.de";
+    const closed = o.status === "canceled" || o.status === "refunded";
+    const body = html`<div class="page or stack-l" data-or-root data-id="${o.id}">
+${orderLive(ctx, o, { user, texts })}
 <p class="vh" role="status" aria-live="polite" data-or-say></p>
 ${!user && o.email && !closed ? accountBox(t, o) : ""}
 ${REVIEWS && !closed && !o.reviewed ? consentBox(t) : ""}
 <p class="or-sup">${st.done && o.items.some(i => ownCodes(o, i).length) ? t("Problem mit einem Code?") : t("Fragen zur Bestellung?")} <a class="link" href="mailto:${sup}?subject=${encodeURIComponent(t("Bestellung {0}", o.id))}">${t("Schreib uns")}</a>. ${t("Mit Bestellnummer geht es am schnellsten.")}</p>
 </div>`;
-  return shell(ctx, o.id, body);
+    return shell(ctx, o.id, body);
+  } catch (err) {
+    // Unerwartete Daten: Lieber zeigt die bisherige Bestellseite des Shops die Codes als gar keine Seite.
+    // Selbst protokollieren (ohne Adresse, die trägt den Schlüssel), damit der Fehler nicht mit Adresse im Protokoll landet.
+    console.error("[bestellung] Darstellung fehlgeschlagen:", err.name, String(err.message).slice(0, 160));
+    return null;
+  }
 }
 
 // ---- Nachsehen: liefert den Stand und, wenn er sich geändert hat, den neuen Block als fertiges HTML ----
@@ -361,9 +392,16 @@ export async function orderPoll(ctx, req, res) {
   const id = String(req.params.id || ""), key = String(req.query.k || "").slice(0, 200);
   res.set({ "cache-control": "no-store", "referrer-policy": "no-referrer", "x-robots-tag": "noindex, nofollow" });
   if (!ID.test(id)) { res.status(404).json({ gone: true }); return ""; }
-  const [got, user] = await Promise.all([readOrder(req, id, key), signedIn(req)]);
+  const got = await readOrder(req, id, key);
   if (!got.order) { res.status(got.status === 404 ? 404 : 503).json(got.status === 404 ? { gone: true } : { retry: true }); return ""; }
   const o = got.order, late = req.query.late === "1", st = orderState(o, { late });
-  res.json({ sk: st.sk, status: o.status, fail: !!st.fail, late: st.late, html: st.sk === req.query.sk ? undefined : String(orderLive(ctx, o, { late, user })) });
+  // Anmeldung und Anleitung nur abfragen, wenn sich der Stand geändert hat: Meist bleibt es bei einer Anfrage je Nachsehen.
+  let markup;
+  try { if (st.sk !== req.query.sk) markup = String(orderLive(ctx, o, { late, user: await signedIn(req), texts: await redeemTexts(ctx.cat, o) })); }
+  catch (err) {
+    console.error("[bestellung] Darstellung fehlgeschlagen:", err.name, String(err.message).slice(0, 160));
+    res.status(503).json({ retry: true }); return "";
+  }
+  res.json({ sk: st.sk, status: o.status, fail: !!st.fail, late: st.late, html: markup });
   return "";
 }

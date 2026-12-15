@@ -74,10 +74,14 @@ export function feeFor(cfg, itemsCents) {
 // ---- Aktionscode und Gutschein ----
 // Im gespeicherten Zustand wie bisher: promo (0 oder 0.05 = Startgeschenk START5) oder vc = { code, amt (Cent), brand }.
 export const START_CODE = "START5", START_RATE = 0.05;
-export const promoCode = s => (s && s.vc && s.vc.code ? String(s.vc.code) : s && s.promo ? START_CODE : "");
+// Ein gemerkter Gutschein zählt nur mit gültigem Code und einem Betrag über 0 (alte oder beschädigte Zustände ergäben
+// sonst NaN in der Summe und eine Bestellung ohne erwarteten Betrag).
+export const voucherOf = s => (s && s.vc && typeof s.vc.code === "string" && CODE_RE.test(s.vc.code) && Number.isFinite(+s.vc.amt) && +s.vc.amt > 0 ? s.vc : null);
+export const promoCode = s => (voucherOf(s) ? voucherOf(s).code : s && s.promo ? START_CODE : "");
 // Anteil, um den jedes Stück günstiger wird. Ein Gutschein mit festem Betrag lässt mindestens 0,50 € Warenwert übrig.
 export function promoRate(s, grossCents) {
-  if (s && s.vc && s.vc.amt) return grossCents > 50 ? Math.min(+s.vc.amt, grossCents - 50) / grossCents : 0;
+  const vc = voucherOf(s);
+  if (vc) return grossCents > 50 ? Math.min(+vc.amt, grossCents - 50) / grossCents : 0;
   return s && s.promo ? START_RATE : 0;
 }
 
@@ -135,7 +139,7 @@ export const pmKeys = cfg => (cfg && Array.isArray(cfg.methods) && cfg.methods.l
 // Zeilen der Auswahl in der Kasse, in der Reihenfolge des bisherigen Shops: Karte (schließt Apple Pay und Google Pay ein,
 // sie erscheinen im Zahlungsfeld, wenn das Gerät sie kann), Klarna (nur wenn alle Artikel dafür freigegeben sind), dann die
 // Anbieter. Jede Zeile: { k, name, sub, marks: [Zeichen], warn }. sub und warn sind deutsche Sätze für t().
-const ROW_ORDER = [["amazon_pay", ""], ["revolut_pay", ""], ["paypal", ""], ["wero", "Direkt über deine Bank · Deutschland, Frankreich, Belgien"], ["eps", "Österreich"], ["bancontact", "Belgien"], ["ideal", "Niederlande"], ["p24", "Polen"], ["mb_way", "Portugal"]];
+const ROW_ORDER = [["amazon_pay", ""], ["revolut_pay", ""], ["paypal", ""], ["wero", "Direkt über deine Bank in Deutschland, Frankreich und Belgien"], ["eps", "Österreich"], ["bancontact", "Belgien"], ["ideal", "Niederlande"], ["p24", "Polen"], ["mb_way", "Portugal"]];
 export const KLARNA_WARN = "Achtung! Kreditaufnahme kostet Geld.";
 export function pmRows(cfg, { klarna = !!(cfg && cfg.klarna) } = {}) {
   const m = pmKeys(cfg), wallets = ["apple_pay", "google_pay"].filter(k => m.includes(k));
