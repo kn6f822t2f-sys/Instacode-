@@ -69,7 +69,7 @@ ${subs.length > 1 ? html`<nav class="chips chips-scroll" aria-label="${t("Bereic
   ${shelf(ctx, list, { base, pageNo })}
 </div>`;
   return page(ctx, {
-    path, title: t("{0} online kaufen – per E-Mail | instantcodes", name), description: t(CAT_SEO[id] || desc + " Code per E-Mail."), body, cls: "p-list",
+    path, title: t("{0} online kaufen – per E-Mail | instantcodes", name), description: CAT_SEO[id] ? t(CAT_SEO[id]) : desc + " " + t("Code per E-Mail."), body, cls: "p-list",
     robots: pageNo > 1 || sort !== "pop" ? "noindex,follow" : undefined, modules: ["list.js"],
     jsonld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name, description: desc, url: PUBLIC_BASE + path, mainEntity: { "@type": "ItemList", itemListElement: all.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: PUBLIC_BASE + "/marke/" + p.id })) } }, breadcrumbLd(trail)],
   });
