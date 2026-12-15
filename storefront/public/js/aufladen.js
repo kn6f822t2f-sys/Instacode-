@@ -69,7 +69,7 @@ if (form) {
     const label = document.createElement("span"); label.className = "label"; label.textContent = t("Gemerkte Nummern");
     const row = document.createElement("div"); row.className = "chips";
     for (const x of mine.slice(0, 6)) {
-      const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = `${D.dial} ${pretty(x.n)}`;
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dir = "ltr"; b.textContent = `${D.dial} ${pretty(x.n)}`;
       b.addEventListener("click", () => { num.value = pretty(x.n); fieldError(num, ""); if (D.ops[x.op]) choose(x.op, false); render(); });
       row.append(b);
     }

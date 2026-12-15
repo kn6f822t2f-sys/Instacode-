@@ -70,10 +70,10 @@ ${crumbs(t, trail.map((x, i) => i === trail.length - 1 ? [x[0]] : x))}
 
   <section class="tu-step" aria-labelledby="tuNum">
     <h2 class="tu-h" id="tuNum">${t("Welche Nummer?")}</h2>
-    ${lands.length > 1 ? html`<div class="chips tu-lands" role="group" aria-label="${t("Land der Nummer")}">${lands.map(c => html`<a class="chip" href="/aufladen${c.c === "DE" ? "" : "?land=" + c.c}"${c.c === land.c ? raw(' aria-current="true"') : ""}><img class="flag" src="/img/mark/flag/${c.c.toLowerCase()}-4x3.svg" alt="" width="20" height="15">${t(c.n)} ${c.dial}</a>`)}</div>` : ""}
+    ${lands.length > 1 ? html`<div class="chips tu-lands" role="group" aria-label="${t("Land der Nummer")}">${lands.map(c => html`<a class="chip" href="/aufladen${c.c === "DE" ? "" : "?land=" + c.c}"${c.c === land.c ? raw(' aria-current="true"') : ""}><img class="flag" src="/img/mark/flag/${c.c.toLowerCase()}-4x3.svg" alt="" width="20" height="15">${t(c.n)} <bdi>${c.dial}</bdi></a>`)}</div>` : ""}
     <div class="field">
       <label class="label" for="tuN">${t("Handynummer ohne die erste 0")}</label>
-      <div class="tu-phone"><span class="tu-dial" aria-hidden="true">${land.dial}</span><input class="input tu-n" id="tuN" name="n" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="${EXAMPLE[land.c] || "151 2345678"}" value="${number ? group(number) : ""}" aria-describedby="tuNErr" maxlength="18"></div>
+      <div class="tu-phone" dir="ltr"><span class="tu-dial" aria-hidden="true">${land.dial}</span><input class="input tu-n" id="tuN" name="n" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="${EXAMPLE[land.c] || "151 2345678"}" value="${number ? group(number) : ""}" aria-describedby="tuNErr" maxlength="18"></div>
       <p class="err" id="tuNErr" role="alert"></p>
     </div>
     <div class="tu-saved" data-saved hidden></div>
@@ -110,7 +110,7 @@ ${crumbs(t, trail.map((x, i) => i === trail.length - 1 ? [x[0]] : x))}
 
   <div class="tu-pay">
     <div class="bon" aria-live="polite">
-      <div class="bon-row"><span>${t("Nummer")}</span><b data-bon="num">${number ? land.dial + " " + group(number) : "–"}</b></div>
+      <div class="bon-row"><span>${t("Nummer")}</span><b data-bon="num" dir="ltr">${number ? land.dial + " " + group(number) : "–"}</b></div>
       <div class="bon-row"><span>${t("Anbieter")}</span><b data-bon="op">${op ? op.name : "–"}</b></div>
       <div class="bon-row"><span>${t("Guthaben")}</span><b data-bon="items">${op ? t.money(unit / 100) : "–"}</b></div>
       <div class="bon-row"><span><a href="/preise">${t("Servicegebühr")}</a> ${t("je Bestellung")}</span><b data-bon="fee">${op ? t.money(fee / 100) : "–"}</b></div>
