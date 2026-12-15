@@ -1,0 +1,63 @@
+/* Startseite */
+.hero{padding:30px var(--pad) 28px;max-width:760px;margin-inline:auto}
+.hero-title{font:800 clamp(58px,16.4vw,112px)/.86 var(--f-cond);letter-spacing:-.012em;text-wrap:balance}
+.hero-text{margin-top:16px;max-width:33ch;font-size:17px;line-height:1.45;color:var(--ink-2)}
+
+/* Suchfeld */
+.search{position:relative;display:flex;align-items:center;height:58px;margin-top:22px;border:2px solid var(--ink);border-radius:15px;background:var(--paper);box-shadow:0 4px 0 var(--ink)}
+.search>.i{position:absolute;inset-inline-start:14px;pointer-events:none}
+.search input{flex:1;min-width:0;height:100%;padding-inline:48px 8px;border:0;border-radius:13px;background:none;font-size:17px;outline:0}
+.search input::placeholder{color:var(--ink-2);opacity:1}
+.search:focus-within{box-shadow:0 4px 0 var(--ink),0 0 0 4px var(--marker)}
+.search-go{align-self:stretch;padding:0 18px;border:0;border-inline-start:2px solid var(--ink);border-start-end-radius:12px;border-end-end-radius:12px;background:var(--marker);font-weight:700}
+
+/* Lochwand mit Regalreihen */
+.board{padding:30px 0 12px;border-block:2px solid var(--ink);background:var(--board) radial-gradient(circle,var(--hole) 2.3px,transparent 2.8px) 11px 11px/22px 22px}
+.row{margin-bottom:30px}
+.row-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 var(--pad);max-width:var(--wide);margin-inline:auto}
+.row-title{padding:6px 12px 5px;border:2px solid var(--ink);border-radius:9px;background:var(--paper);font:800 25px/1 var(--f-cond);letter-spacing:.01em;box-shadow:0 3px 0 var(--ink);rotate:-1deg}
+.row-more{font-weight:700;font-size:15px;text-underline-offset:3px;text-decoration-thickness:2px}
+.row-rail{display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;padding:36px var(--pad) 12px;scroll-snap-type:x proximity;scroll-padding-inline:var(--pad);scrollbar-width:none;background:linear-gradient(var(--ink) 0 0) 0 22px/100% 3px no-repeat;max-width:var(--wide);margin-inline:auto}
+.row-rail::-webkit-scrollbar{display:none}
+.row-rail>.hang{flex:none;width:148px;scroll-snap-align:start}
+
+/* Einmal beim Laden: Die Karten der ersten Reihe pendeln kurz aus. */
+@keyframes settle{0%{rotate:calc(var(--tilt)*5)}30%{rotate:calc(var(--tilt)*-2.4)}55%{rotate:calc(var(--tilt)*2)}78%{rotate:calc(var(--tilt)*.4)}100%{rotate:var(--tilt)}}
+.board>.row:first-child .hang .card{animation:settle 1.15s ease-out both}
+.board>.row:first-child .hang:nth-child(2) .card{animation-delay:.07s}
+.board>.row:first-child .hang:nth-child(3) .card{animation-delay:.14s}
+
+/* Plakat für das Spiel der Stunde */
+.poster{position:relative;display:block;margin:4px var(--pad) 34px;border:2px solid var(--ink);border-radius:15px;overflow:hidden;background:#101240;color:#fff;text-decoration:none;box-shadow:0 5px 0 var(--ink);max-width:660px}
+.poster img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.poster-text{position:absolute;inset:auto 0 0;display:grid;gap:2px;padding:44px 14px 13px;background:linear-gradient(transparent,rgb(10 11 50/.92) 62%)}
+.poster-text b{font:800 34px/.95 var(--f-cond);letter-spacing:.005em}
+.poster-text span{font-size:14px;color:#E4E6FF}
+.poster-text em{justify-self:start;margin-top:7px;padding:5px 9px 4px;border-radius:7px;background:var(--marker);color:var(--ink);font:800 22px/1 var(--f-cond);font-style:normal}
+
+/* Sortiment: Abteilungen als Liste */
+.aisle{display:grid;grid-template-columns:1fr auto 24px;align-items:center;column-gap:10px;padding:15px 0 14px;border-bottom:2px solid var(--line);text-decoration:none}
+.aisles li:first-child .aisle{border-top:2px solid var(--ink)}
+.aisles li:last-child .aisle{border-bottom-color:var(--ink)}
+.aisle-name{font:800 29px/1 var(--f-cond);letter-spacing:.005em}
+.aisle-desc{grid-column:1;font-size:14.5px;color:var(--ink-2)}
+.aisle-n{grid-area:1/2/3/3;font:600 27px/1 var(--f-dot)}
+.aisle .i{grid-area:1/3/3/4}
+.aisle:active{background:var(--board)}
+[dir=rtl] .aisle .i,[dir=rtl] .crumbs .i{scale:-1 1}
+
+/* Ablauf in drei Schritten */
+.steps{counter-reset:step;display:grid;gap:20px}
+.steps li{counter-increment:step;display:grid;grid-template-columns:46px 1fr;column-gap:14px}
+.steps li::before{content:counter(step);grid-row:1/3;display:grid;place-items:center;width:46px;height:46px;border:2px solid var(--ink);border-radius:50%;background:var(--marker);font:700 30px/1 var(--f-dot);padding-top:2px}
+.steps b{font-size:18px;line-height:1.25;align-self:end}
+.steps span{color:var(--ink-2);font-size:15.5px}
+
+@media (min-width:800px){
+  .hero{padding-block:56px 44px;max-width:var(--wide)}
+  .hero .search{max-width:620px}
+  .hero-text{font-size:19px}
+  .row-rail>.hang{width:172px}
+  .row-rail{gap:22px}
+  .poster{margin-inline:auto}
+}

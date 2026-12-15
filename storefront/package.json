@@ -1,0 +1,18 @@
+{
+  "name": "instantcodes-storefront",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Neue Website von instantcodes.de: rendert die Seiten, der Shop-Server liefert Daten, Kasse und Konto.",
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "compression": "^1.7.5",
+    "express": "^4.21.2",
+    "sharp": "^0.33.5"
+  }
+}

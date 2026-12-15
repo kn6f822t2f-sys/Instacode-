@@ -1,0 +1,39 @@
+// Warenkorb im Browser. Format und Speicherort sind dieselben wie bisher (localStorage „instacode_v1“),
+// damit vorhandene Warenkörbe erhalten bleiben: cart = [{k, id, a (Betrag), q (Anzahl), phone?, gift?}].
+const KEY = "instacode_v1";
+
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const write = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} dispatchEvent(new Event("cart:change")); };
+
+export const cart = {
+  state: read,
+  items: () => (Array.isArray(read().cart) ? read().cart : []),
+  count() { return this.items().reduce((n, i) => n + (+i.q || 0), 0); },
+  add(item) {
+    const s = read(), list = Array.isArray(s.cart) ? s.cart : [];
+    const same = !item.gift && list.find(x => x.id === item.id && x.a === item.a && (x.phone || "") === (item.phone || "") && !x.gift);
+    if (same) same.q = Math.min(10, same.q + (item.q || 1));
+    else list.push({ k: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), q: 1, ...item });
+    s.cart = list; write(s);
+  },
+  setQty(k, q) {
+    const s = read(), list = Array.isArray(s.cart) ? s.cart : [];
+    const it = list.find(x => x.k === k);
+    if (!it) return;
+    if (q <= 0) s.cart = list.filter(x => x.k !== k); else it.q = Math.min(10, q);
+    write(s);
+  },
+  remove(k) { this.setQty(k, 0); },
+  clear() { const s = read(); s.cart = []; write(s); },
+  patch(obj) { write({ ...read(), ...obj }); },
+};
+
+export const toast = (text, link) => {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.replaceChildren(document.createTextNode(text));
+  if (link) { const a = document.createElement("a"); a.href = link[0]; a.textContent = link[1]; a.className = "link"; el.append(a); }
+  el.classList.add("is-on");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove("is-on"), 3200);
+};
