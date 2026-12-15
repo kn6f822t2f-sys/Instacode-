@@ -1,0 +1,93 @@
+{
+ "path": "/gta-6",
+ "crumb": "GTA 6",
+ "t": "GTA 6 kaufen: Key für PS5 und Xbox ab 64,99 € | instantcodes",
+ "d": "GTA 6 (Grand Theft Auto VI) als Key für PS5 und Xbox Series X|S kaufen. Code per E-Mail, Zahlung auch mit Klarna auf Rechnung. USK ab 18.",
+ "h1": "GTA 6 kaufen",
+ "lead": "Seit 19. November 2026 erhältlich – Standard und Ultimate Edition für PS5 und Xbox Series X|S. Der Code kommt per E-Mail und steht auf der Bestellseite. Die Lieferzeit beträgt bis zu 24 Stunden nach Zahlungseingang.",
+ "warn": "Achtung! Kreditaufnahme kostet Geld.",
+ "sections": [
+  {
+   "h": "Für welche Konsole?",
+   "list": [
+    "PlayStation 5: 64,99 €",
+    "Xbox Series X|S: 79,99 €"
+   ],
+   "p": "Der Key wird im Store der Konsole eingelöst und gilt nur für diese Plattform. Wähle deshalb die Fassung, die zu deiner Konsole passt."
+  },
+  {
+   "h": "GTA 6 auf Rechnung kaufen",
+   "p": "An der Kasse kannst du Klarna wählen und auf Rechnung, in Raten oder sofort bezahlen – sofern Klarna die Anfrage bestätigt. Achtung! Kreditaufnahme kostet Geld.",
+   "more": [
+    "/rechnungskauf",
+    "So funktioniert der Kauf auf Rechnung"
+   ]
+  },
+  {
+   "h": "Ultimate Edition",
+   "list": [
+    "PlayStation 5: 89,99 €",
+    "Xbox Series X|S: 99,99 €"
+   ],
+   "p": "Die Ultimate Edition enthält das komplette Spiel plus die Zusatzinhalte dieser Edition.",
+   "more": [
+    "/gta-6-ultimate-edition",
+    "Mehr zur Ultimate Edition"
+   ]
+  },
+  {
+   "h": "So löst du den Key ein",
+   "steps": [
+    "Nach der Lieferung den Code auf der Bestellseite kopieren.",
+    "Im PlayStation Store oder Microsoft Store „Code einlösen“ wählen.",
+    "Code eingeben und bestätigen. Das Spiel steht danach zum Download bereit."
+   ]
+  },
+  {
+   "h": "Altersfreigabe",
+   "p": "Das Spiel ist von der USK ab 18 Jahren freigegeben. Bestell es nur, wenn du mindestens 18 Jahre alt bist."
+  }
+ ],
+ "faq": [
+  [
+   "Für welches Land gilt der Key?",
+   "Der Key gilt in: Europa. Dein Konto muss auf ein Land dieser Region eingestellt sein."
+  ],
+  [
+   "Wie schnell kommt der Key?",
+   "Der Code kommt per E-Mail und steht auf der Bestellseite. Die Lieferzeit beträgt bis zu 24 Stunden nach Zahlungseingang."
+  ],
+  [
+   "Kann ich GTA 6 auf Rechnung kaufen?",
+   "Ja, über Klarna, wenn Klarna die Anfrage bestätigt. Achtung! Kreditaufnahme kostet Geld."
+  ]
+ ],
+ "products": [
+  "gta6-ps5",
+  "gta6-xbox",
+  "gta6u-ps5",
+  "gta6u-xbox"
+ ],
+ "links": [
+  [
+   "/marke/gta6-ps5",
+   "Zur Produktseite"
+  ],
+  [
+   "/gta-6-ultimate-edition",
+   "GTA 6 Ultimate Edition"
+  ],
+  [
+   "/trends",
+   "Spiele-Charts"
+  ],
+  [
+   "/kategorie/keys",
+   "Alle Spiele-Keys"
+  ],
+  [
+   "/zahlungsarten",
+   "Zahlungsarten"
+  ]
+ ]
+}

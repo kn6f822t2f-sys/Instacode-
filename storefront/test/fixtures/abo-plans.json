@@ -1,0 +1,184 @@
+{
+ "plans": [
+  {
+   "id": "pro",
+   "name": "Pro",
+   "price": 3000,
+   "months": 1,
+   "perMonth": 3000,
+   "avgValue": 11198,
+   "firstValue": 15197,
+   "termValue": 15197,
+   "items": [
+    {
+     "brand": "netflix",
+     "a": 15,
+     "face": 1500,
+     "every": 1,
+     "label": "Netflix-Guthaben 15 €",
+     "name": "Netflix",
+     "card": {
+      "id": "netflix",
+      "name": "Netflix",
+      "bg": "#141414",
+      "fg": "#E50914",
+      "cat": "entertainment",
+      "type": "card"
+     }
+    },
+    {
+     "brand": "disney",
+     "a": 15,
+     "face": 1500,
+     "every": 1,
+     "label": "Disney+ Guthaben 15 €",
+     "name": "Disney+",
+     "card": {
+      "id": "disney",
+      "name": "Disney+",
+      "bg": "#0E2A8A",
+      "fg": "#fff",
+      "cat": "entertainment",
+      "type": "card"
+     }
+    },
+    {
+     "brand": "amazon",
+     "a": 10,
+     "face": 1000,
+     "every": 1,
+     "label": "Amazon-Guthaben 10 €",
+     "name": "Amazon",
+     "card": {
+      "id": "amazon",
+      "name": "Amazon",
+      "bg": "#FF9900",
+      "fg": "#111",
+      "cat": "shopping",
+      "type": "card"
+     }
+    }
+   ]
+  },
+  {
+   "id": "premium",
+   "name": "Premium",
+   "price": 5000,
+   "months": 3,
+   "perMonth": 1667,
+   "avgValue": 11198,
+   "firstValue": 15197,
+   "termValue": 33595,
+   "items": [
+    {
+     "brand": "netflix",
+     "a": 15,
+     "face": 1500,
+     "every": 1,
+     "label": "Netflix-Guthaben 15 €",
+     "name": "Netflix",
+     "card": {
+      "id": "netflix",
+      "name": "Netflix",
+      "bg": "#141414",
+      "fg": "#E50914",
+      "cat": "entertainment",
+      "type": "card"
+     }
+    },
+    {
+     "brand": "disney",
+     "a": 15,
+     "face": 1500,
+     "every": 1,
+     "label": "Disney+ Guthaben 15 €",
+     "name": "Disney+",
+     "card": {
+      "id": "disney",
+      "name": "Disney+",
+      "bg": "#0E2A8A",
+      "fg": "#fff",
+      "cat": "entertainment",
+      "type": "card"
+     }
+    },
+    {
+     "brand": "amazon",
+     "a": 10,
+     "face": 1000,
+     "every": 1,
+     "label": "Amazon-Guthaben 10 €",
+     "name": "Amazon",
+     "card": {
+      "id": "amazon",
+      "name": "Amazon",
+      "bg": "#FF9900",
+      "fg": "#111",
+      "cat": "shopping",
+      "type": "card"
+     }
+    }
+   ]
+  },
+  {
+   "id": "max",
+   "name": "Max",
+   "price": 8000,
+   "months": 6,
+   "perMonth": 1333,
+   "avgValue": 11198,
+   "firstValue": 15197,
+   "termValue": 67190,
+   "items": [
+    {
+     "brand": "netflix",
+     "a": 15,
+     "face": 1500,
+     "every": 1,
+     "label": "Netflix-Guthaben 15 €",
+     "name": "Netflix",
+     "card": {
+      "id": "netflix",
+      "name": "Netflix",
+      "bg": "#141414",
+      "fg": "#E50914",
+      "cat": "entertainment",
+      "type": "card"
+     }
+    },
+    {
+     "brand": "disney",
+     "a": 15,
+     "face": 1500,
+     "every": 1,
+     "label": "Disney+ Guthaben 15 €",
+     "name": "Disney+",
+     "card": {
+      "id": "disney",
+      "name": "Disney+",
+      "bg": "#0E2A8A",
+      "fg": "#fff",
+      "cat": "entertainment",
+      "type": "card"
+     }
+    },
+    {
+     "brand": "amazon",
+     "a": 10,
+     "face": 1000,
+     "every": 1,
+     "label": "Amazon-Guthaben 10 €",
+     "name": "Amazon",
+     "card": {
+      "id": "amazon",
+      "name": "Amazon",
+      "bg": "#FF9900",
+      "fg": "#111",
+      "cat": "shopping",
+      "type": "card"
+     }
+    }
+   ]
+  }
+ ]
+}

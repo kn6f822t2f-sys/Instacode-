@@ -1,0 +1,162 @@
+{
+ "simple": true,
+ "evreq": false,
+ "accreq": false,
+ "sheet": true,
+ "direct": [
+  "amazon_pay",
+  "revolut_pay",
+  "paypal"
+ ],
+ "site": "shop.example",
+ "vat": 0,
+ "fee": 149,
+ "feeT": {
+  "t": [
+   [
+    2000,
+    149
+   ],
+   [
+    5000,
+    249
+   ],
+   [
+    10000,
+    449
+   ],
+   [
+    20000,
+    799
+   ]
+  ],
+  "pct": 4
+ },
+ "payments": true,
+ "express": true,
+ "pk": "pk_test_fixture",
+ "devpay": false,
+ "google": null,
+ "auth": {
+  "code": true,
+  "passkey": "shop.example"
+ },
+ "deliv": {
+  "mode": "manual",
+  "text": "bis zu 24 Stunden",
+  "share": 0
+ },
+ "phone": null,
+ "voice": null,
+ "mail": true,
+ "methods": [
+  "apple_pay",
+  "google_pay",
+  "paypal",
+  "revolut_pay",
+  "amazon_pay",
+  "link",
+  "card",
+  "eps",
+  "bancontact"
+ ],
+ "inline": [
+  "card",
+  "link",
+  "paypal",
+  "revolut_pay",
+  "amazon_pay",
+  "eps",
+  "bancontact"
+ ],
+ "paylogos": {},
+ "klarna": [
+  "gaming",
+  "currency",
+  "subs",
+  "apps",
+  "entertainment",
+  "shopping",
+  "software",
+  "keys"
+ ],
+ "support": "hilfe@shop.example",
+ "trustpilot": null,
+ "base": "https://shop.example",
+ "best": [
+  "xbox",
+  "steam",
+  "roblox",
+  "spotify",
+  "paysafe",
+  "psn"
+ ],
+ "seen": [
+  "gta6-ps5",
+  "steam",
+  "xbox",
+  "psn",
+  "paysafe",
+  "roblox",
+  "spotify",
+  "gplay"
+ ],
+ "trends": {
+  "at": 1797329738907,
+  "steamAt": 1797329738907,
+  "xbAt": 1797329738907,
+  "t": {
+   "gta6-ps5": 1,
+   "gta6-xbox": 1
+  },
+  "pos": {},
+  "xb": {
+   "gta6-ps5": 1,
+   "gta6-xbox": 1
+  },
+  "mv": {
+   "gta6-ps5": 0,
+   "gta6-xbox": 0
+  },
+  "play": {
+   "fc26-ps5": 63
+  },
+  "playAt": 1797296138441,
+  "ps": {
+   "month": "November 2026",
+   "link": "https://blog.playstation.com/2026/12/07/playstation-store-november-2026s-top-downloads/",
+   "r": {
+    "gta6-ps5": 1
+   }
+  },
+  "cards": [
+   [
+    "roblox",
+    "Roblox: Platz 3 der kostenlosen Spiele im PlayStation Store Europa (November 2026)"
+   ],
+   [
+    "steam",
+    "Guthaben für alle Spiele aus den Steam-Charts"
+   ],
+   [
+    "xbox",
+    "Guthaben für alle Spiele aus den Xbox-Charts"
+   ],
+   [
+    "psn",
+    "Guthaben für den PlayStation Store"
+   ]
+  ]
+ },
+ "track": {},
+ "fx": {
+  "day": "2026-12-14",
+  "rates": {
+   "USD": 1.0754,
+   "GBP": 0.83538,
+   "CHF": 0.9306,
+   "PLN": 4.4663,
+   "TRY": 55.0944
+  }
+ }
+}

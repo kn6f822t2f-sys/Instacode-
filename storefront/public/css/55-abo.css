@@ -1,0 +1,85 @@
+/* Abo: Pläne, Abschluss, Vertrag, Kündigung */
+.ab-pts{margin-top:16px}
+.ab-jump{margin-top:18px}
+.ab-board{margin-top:26px;padding:0 0 8px}
+.ab-board .row-rail>.hang{width:112px}
+.ab-fine{margin-top:14px;max-width:62ch}
+.ab-dl{display:grid;gap:9px;margin:14px 0 0}
+.ab-dl>div{display:grid;grid-template-columns:minmax(96px,38%) 1fr;gap:12px;font-size:15px}
+.ab-dl dt{color:var(--ink-2)}
+.ab-dl dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+
+.ab-plans{display:grid;gap:18px}
+.ab-plan{display:flex;flex-direction:column;padding:18px 16px 20px;border:2px solid var(--ink);border-radius:15px;background:var(--paper)}
+.ab-plan.is-on{background:var(--board);box-shadow:0 5px 0 var(--ink)}
+.ab-plan-name{font:800 34px/1 var(--f-cond)}
+.ab-price{margin-top:10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ab-price b{font:600 50px/.9 var(--f-dot)}
+.ab-price span{font-weight:600}
+.ab-eq{margin-top:4px;color:var(--ink-2);font-size:15px}
+.ab-plan .ab-dl{flex:1;padding-top:14px;border-top:2px dashed var(--ink)}
+.ab-plan .ab-dl>div{grid-template-columns:1fr;gap:1px}
+.ab-plan-btn{margin-top:18px;justify-content:center}
+.ab-plan-btn[aria-current]{background:var(--ink);color:#fff;box-shadow:none;translate:0 4px}
+
+.ab-item{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding:11px 0}
+.ab-item-card .card{width:44px;border-radius:6px;box-shadow:0 0 0 1px rgb(27 30 122/.16)}
+.ab-item-card .card-hole{display:none}
+.ab-item-text b{display:block;line-height:1.25}
+.ab-item-text small{color:var(--ink-2);font-size:14px}
+
+.ab-co .chips{margin-bottom:4px}
+.ab-bon{margin-top:18px}
+.ab-bon .ab-dl{margin:12px 0 4px;padding-top:12px;border-top:2px dashed var(--ink)}
+.ab-mail{margin-top:30px}
+.ab-mail .pd-h{padding:0}
+.ab-go{margin-top:22px}
+.ab-go .check a,.ab-go .hint a{font-weight:600;text-underline-offset:3px}
+.ab-go .btn-go{margin-top:6px}
+.ab-go .hint{margin-top:14px}
+
+.ab-sub{padding:18px 16px;border:2px solid var(--ink);border-radius:15px}
+.ab-sub-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ab-sub-name{font:800 32px/1 var(--f-cond)}
+.ab-sub .msg{margin-top:14px}
+.ab-sub .pd-h{padding:0;margin-top:26px}
+.ab-no{font:600 22px/1 var(--f-dot);letter-spacing:.04em}
+.ab-months{margin-top:10px;border-top:2px solid var(--ink)}
+.ab-month{border-bottom:1px solid var(--line)}
+.ab-month:last-child{border-bottom:2px solid var(--ink)}
+.ab-month summary{display:grid;grid-template-columns:1fr 24px;gap:12px;align-items:center;min-height:58px;padding:10px 0;cursor:pointer;list-style:none}
+.ab-month summary::-webkit-details-marker{display:none}
+.ab-month summary b{display:block}
+.ab-month summary small{color:var(--ink-2);font-size:14px}
+.ab-month summary .i{transition:transform .15s}
+.ab-month[open] summary .i{transform:rotate(180deg)}
+.ab-month>.hint{margin-bottom:10px}
+.ab-codes{display:grid;gap:16px;padding:2px 0 18px}
+.ab-code-name{margin-bottom:6px}
+.ab-code-name small{color:var(--ink-2)}
+.ab-codes .code+.code{margin-top:8px}
+.ab-sub-act{margin-top:22px}
+.ab-det-head{padding-bottom:0}
+
+.kd-set{border:0;padding:0;margin:0;min-width:0;display:grid;gap:14px}
+.kd-set .pd-h{padding:0;margin-bottom:2px}
+.kd-set .check small{color:var(--ink-2);font-size:14px}
+.kd-fine{margin-top:14px}
+.kd-info{margin-top:26px}
+.kd-info .pd-h{padding:0}
+.kd-rules li{display:grid;gap:2px;padding:12px 0}
+.kd-rules span{color:var(--ink-2);font-size:15px}
+.kd-res{padding:16px;border:2px solid var(--ink);border-radius:15px;background:var(--marker)}
+.kd-end{font:800 34px/1 var(--f-cond);margin:2px 0 8px}
+.kd-rec{margin-top:6px}
+.kd-rec .pd-h{padding:0}
+.kd-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+
+@media (min-width:860px){
+  .ab-plans{grid-template-columns:repeat(3,1fr)}
+  .p-abo #plaene{max-width:var(--wide)}
+}
+@media print{
+  .top,.foot,.crumbs,.kd-acts,.toast{display:none!important}
+  .kd-res{background:none}
+}

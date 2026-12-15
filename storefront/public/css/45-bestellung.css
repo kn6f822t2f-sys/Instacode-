@@ -1,0 +1,105 @@
+/* Bestellseite: Stand, Codes, Kassenbon. Ruhig und eindeutig – hier bekommt die Käuferin ihren Code. */
+/* Lange Wörter (E-Mail-Adresse, Produktname, Code) umbrechen, statt die Seite breiter zu machen: Sonst zoomt das Handy heraus */
+.or{padding-bottom:8px;overflow-wrap:anywhere}
+.or-head .page-lead{max-width:none}
+/* Überschriften bekommen den Fokus nur vom Skript (neuer Stand, Konto fertig): ohne Rahmen */
+.or [data-or-title]:focus,.or .or-h:focus{outline:0;box-shadow:none}
+.or-h{font:800 31px/1 var(--f-cond);margin-bottom:12px}
+.or-retry{display:grid;gap:14px;margin-top:22px}
+
+/* Verlauf: erledigt (gefüllt), läuft gerade (Textmarker), kommt noch (gestrichelt) */
+.or-steps{margin-top:24px}
+.or-step{position:relative;display:grid;grid-template-columns:26px 1fr;gap:12px;padding-bottom:16px;color:var(--ink-2)}
+.or-step:last-child{padding-bottom:0}
+.or-step::before{content:"";position:absolute;inset-block:28px 2px;inset-inline-start:12px;width:2px;background:var(--line)}
+.or-step:last-child::before{display:none}
+.or-step-dot{display:grid;place-items:center;width:26px;height:26px;border:2px dashed var(--ink-2);border-radius:50%;background:var(--paper)}
+.or-step-dot .i{width:16px;height:16px}
+.or-step-text b{display:block;padding-top:2px;font-weight:700;line-height:1.3}
+.or-step-text small{display:block;font-size:14px;line-height:1.35;color:var(--ink-2)}
+.or-step.is-done,.or-step.is-now{color:var(--ink)}
+.or-step.is-done .or-step-dot{border-style:solid;border-color:var(--ink);background:var(--ink);color:#fff}
+.or-step.is-done::before{background:var(--ink)}
+.or-step.is-now .or-step-dot{border-style:solid;border-color:var(--ink);background:var(--marker)}
+.or-auto{display:flex;align-items:center;gap:10px;margin-top:20px;font-size:14px;color:var(--ink-2)}
+.or-auto .spin{flex:none;width:16px;height:16px;border-width:2px}
+
+/* Codes: je Artikel die Karte, darunter der Code in Punktschrift mit Knopf zum Kopieren */
+.or-codes{display:grid;gap:18px}
+.or-codes .or-h{margin:0}
+.or-item{display:grid;gap:14px;padding-top:18px;border-top:2px solid var(--ink)}
+.or-item-head{display:flex;align-items:center;gap:12px}
+.or-item-card{flex:none;width:46px}
+.or-item-card .card{border-radius:5px;box-shadow:0 0 0 1px rgb(27 30 122/.16)}
+.or-item-card .card-hole{top:4px;width:14px;height:5px;margin-left:-7px;border-radius:3px;box-shadow:none}
+.or-item-card .card-hole::after,.or-item-card .card-plat{display:none}
+.or-item-name{display:block;font:800 27px/1 var(--f-cond);letter-spacing:.005em}
+.or-item-head small{display:block;margin-top:2px;font-size:14px;color:var(--ink-2)}
+.or-code{display:grid;gap:5px}
+.or-code-label{font-weight:600;font-size:14px;color:var(--ink-2)}
+.or-code .code{grid-template-columns:1fr;gap:12px;padding:14px}
+.or-code .code-val{font-size:31px;text-align:center}
+.or-code .btn.is-done{background:var(--board)}
+.or-redeem{display:grid;gap:12px;justify-items:start}
+.or-redeem .btn .i{width:18px;height:18px}
+.or-how{width:100%;border-block:1px solid var(--line)}
+.or-how summary{display:grid;grid-template-columns:1fr 24px;gap:12px;align-items:center;min-height:50px;font-weight:700;cursor:pointer;list-style:none}
+.or-how summary::-webkit-details-marker{display:none}
+.or-how summary .i{transition:transform .15s}
+.or-how[open] summary .i{transform:rotate(180deg)}
+.or-how .redeem{margin-top:4px}
+.or-how p{margin-bottom:14px}
+
+/* Kassenbon: Kopf mit Stempel, Daten und Summen in Punktschrift */
+.or-bon{margin-top:0;padding:24px 16px 22px}
+.or-bon-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.or-bon-shop{font:700 31px/1 var(--f-dot);letter-spacing:.005em}
+.or-print{display:none}
+.or-bon .pill{rotate:-2deg;background:var(--paper)}
+.or-bon .pill-wait{background:var(--marker)}
+.or-meta{display:grid;gap:5px;margin:14px 0 0;padding-bottom:12px;border-bottom:2px dashed var(--ink)}
+.or-meta div{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.or-meta dt{flex:none;font-size:14px;color:var(--ink-2)}
+.or-meta dd{margin:0;min-width:0;text-align:end;overflow-wrap:anywhere}
+.or-dot{font:600 21px/1.1 var(--f-dot);letter-spacing:.02em}
+.or-mail{font-size:14.5px}
+.or-lines{padding-top:8px}
+.or-lines .bon-row>span{min-width:0;overflow-wrap:anywhere}
+.or-lines small{display:block;font-size:13.5px;line-height:1.35;color:var(--ink-2)}
+.or-sums .bon-row:first-child:not(.bon-sum){margin-top:8px;padding-top:12px;border-top:2px dashed var(--ink)}
+.or-pay{font-size:14.5px;color:var(--ink-2)}
+.or-bon .bon-foot{margin-top:12px;text-align:center;font:600 21px/1.1 var(--f-dot);color:var(--ink)}
+
+.or-acts{display:flex;flex-wrap:wrap;gap:14px 10px}
+.or-box{display:grid;gap:12px;padding:18px 16px 20px;border:2px solid var(--ink);border-radius:15px}
+.or-box .or-h{margin:0}
+.or-acct-body{display:grid;gap:14px}
+.or-acct-step{display:grid;gap:14px}
+.or-linkbtn{display:inline;padding:12px 0;margin:-12px 0;border:0;background:none;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.or-consent .check{font-size:15px}
+.or-sup{font-size:15px;color:var(--ink-2)}
+
+@media (min-width:480px){
+  .or-code .code{grid-template-columns:1fr auto;padding:12px;padding-inline-start:16px}
+  .or-code .code-val{text-align:start}
+  .or-retry{grid-template-columns:1fr 1fr}
+}
+@media (min-width:800px){
+  .or{padding-top:34px}
+  .or-bon{padding-inline:24px}
+}
+
+/* Drucken: nur Überschrift, Codes und Bon. Schwarz auf Weiß, ohne Knöpfe und ohne gezackte Maske. */
+@media print{
+  :root{--ink:#000;--ink-2:#333;--line:#999;--board:#fff;--marker:#fff}
+  .top,.foot,.toast,.skip,.or-acts,.or-retry,.or-auto,.or-steps,.or-box,.or-sup,.or-how,.or-redeem,.or-code .btn,.or-item-card{display:none!important}
+  body{background:#fff}
+  .or{max-width:none;padding:0}
+  .or-print{display:inline;font:600 14px/1.2 var(--f-text)}
+  .or-bon{-webkit-mask:none;mask:none;border:1px solid #000;border-radius:0;padding:14px}
+  .or-bon .pill{rotate:0deg}
+  .or-code .code{border-width:1px}
+  .or-item,.or-bon{break-inside:avoid}
+  .or .page-title{font-size:32px}
+  a{text-decoration:none}
+}

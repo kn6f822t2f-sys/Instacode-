@@ -1,0 +1,23 @@
+// Sätze, die das Skript der Bestellseite anzeigt (public/js/bestellung.js).
+export default [
+  "Kopieren",
+  "Kopiert",
+  "Code kopiert",
+  "PIN kopiert",
+  "Code kopiert. Füge ihn auf der Einlöse-Seite ein.",
+  "Kopieren hat nicht geklappt. Der Code ist markiert: lange drücken und „Kopieren“ wählen.",
+  "Diese Artikel gibt es gerade nicht mehr",
+  "Diese Artikel gibt es nicht mehr",
+  "Wieder im Warenkorb",
+  "Ansehen",
+  "Seite neu laden",
+  "Wir sehen jetzt nicht mehr von selbst nach.",
+  "Code an {0} geschickt",
+  "Bitte gib den 6-stelligen Code ein.",
+  "Fertig. Die Bestellung liegt in deinem Konto.",
+  "Du bist angemeldet. Beim nächsten Mal geht es mit einem Code per E-Mail.",
+  "Zum Konto",
+  "Angemeldet. Die Bestellung liegt in deinem Konto.",
+  "Danke! Wir fragen dich nach der Lieferung einmal per E-Mail.",
+  "Keine Bewertungsanfrage per E-Mail",
+];

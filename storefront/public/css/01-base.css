@@ -1,0 +1,100 @@
+/* Grundlagen: Farben, Schrift, Abstände. Das Bild: der Kiosk um die Ecke – Karten hängen an der Lochwand,
+   bezahlt wird am Kassenbon. Kugelschreiberblau auf Papierweiß, Textmarker für das Wichtige. */
+:root{
+  --paper:#fff;
+  --board:#E7E9F5;       /* Lochwand */
+  --hole:#C3C8E2;        /* Löcher der Lochwand */
+  --ink:#1B1E7A;         /* Kugelschreiberblau: Schrift, Linien, Knöpfe */
+  --ink-2:#4A4E9E;       /* leisere Schrift */
+  --line:#D3D6EC;        /* feine Linien */
+  --marker:#E6FF3F;      /* Textmarker */
+  --stamp:#D12B2B;       /* Stempelrot: Fehler, ausverkauft */
+  --ok:#0D7650;          /* erledigt, geliefert */
+  --f-text:"Sofia Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+  --f-cond:"Sofia Sans Extra Condensed","Arial Narrow","Roboto Condensed",var(--f-text);
+  --f-dot:"Handjet","Courier New",ui-monospace,monospace;
+  --pad:16px;
+  --wide:1120px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--f-text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--marker)}
+::selection{background:var(--marker);color:var(--ink)}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.i{width:24px;height:24px;flex:none}
+.skip{position:absolute;left:var(--pad);top:-80px;z-index:50;background:var(--marker);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;font-weight:700;text-decoration:none}
+.skip:focus{top:8px}
+mark{background:var(--marker);color:var(--ink);padding:0 .2em;border-radius:3px}
+.link{font-weight:700;text-underline-offset:3px;text-decoration-thickness:2px}
+
+/* Knöpfe: wie Tasten – fester Schatten nach unten, beim Drücken sinkt die Taste ein. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 22px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);font:700 17px/1.1 var(--f-text);text-decoration:none;text-align:center;box-shadow:0 4px 0 var(--ink);transition:transform .07s,box-shadow .07s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.btn-go{background:var(--marker)}
+.btn-wide{width:100%}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+
+/* Kopfzeile */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;height:58px;padding:0 6px 0 var(--pad);background:var(--paper);border-bottom:2px solid var(--ink)}
+.brand{font:700 31px/1 var(--f-dot);letter-spacing:.005em;text-decoration:none;padding:6px 0}
+.top-nav{display:flex}
+.top-btn{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.top-btn:active{background:var(--board)}
+.top-count{position:absolute;top:3px;inset-inline-end:1px;min-width:20px;height:20px;padding:0 4px;border:2px solid var(--ink);border-radius:10px;background:var(--marker);font:800 12px/16px var(--f-text);text-align:center}
+
+/* Seitenabschnitte */
+.sec{padding:40px var(--pad) 4px;max-width:760px;margin-inline:auto}
+.sec-title{font:800 40px/.95 var(--f-cond);letter-spacing:-.005em;margin-bottom:14px;text-wrap:balance}
+.sec-more{margin-top:18px}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px 8px;padding:14px var(--pad) 0;font-size:14px;color:var(--ink-2)}
+.crumbs a{text-underline-offset:3px}
+.crumbs [aria-current]{color:var(--ink);font-weight:600}
+
+/* Fußzeile */
+.foot{margin-top:56px;padding:40px var(--pad) calc(30px + env(safe-area-inset-bottom));background:var(--ink);color:#fff}
+.foot-brand{font:700 46px/1 var(--f-dot)}
+.foot-line{margin-top:6px;max-width:36ch;color:#D9DBF5}
+.foot-cols{display:grid;gap:26px;margin-top:30px}
+.foot-cols h2{font:800 22px/1 var(--f-cond);letter-spacing:.01em;color:var(--marker);margin-bottom:6px}
+.foot-cols a{display:block;padding:7px 0;text-decoration:none}
+.foot-cols a:active{text-decoration:underline}
+.foot-pay{margin-top:28px;padding-top:20px;border-top:2px solid rgb(255 255 255/.25);font-size:14px;color:#D9DBF5}
+.foot-lang{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.foot-lang a{padding:7px 12px;border:2px solid rgb(255 255 255/.45);border-radius:10px;font-size:14px;font-weight:600;text-decoration:none}
+.foot-lang a[aria-current]{background:var(--marker);border-color:var(--marker);color:var(--ink)}
+.foot-note{margin-top:16px;font-size:13px;color:#C5C8EE;max-width:60ch}
+.foot :focus-visible{outline-color:#fff}
+
+/* Kurze Meldung unten */
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;translate:-50% 30px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);padding:13px 16px;border:2px solid var(--ink);border-radius:14px;background:var(--marker);font-weight:700;box-shadow:0 4px 0 var(--ink);opacity:0;pointer-events:none;transition:opacity .16s,translate .16s}
+.toast.is-on{opacity:1;translate:-50% 0;pointer-events:auto}
+
+@media (min-width:800px){
+  :root{--pad:28px}
+  .top{height:66px;padding-inline:var(--pad) calc(var(--pad) - 10px)}
+  .brand{font-size:36px}
+  .foot-cols{grid-template-columns:repeat(3,1fr);max-width:var(--wide)}
+  .sec-title{font-size:52px}
+}
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  @view-transition{navigation:none}
+}
+
+/* Schließen-Knopf in Blättern: <button class="top-btn"> sieht aus wie das Symbol in der Kopfzeile (ohne Knopf-Rahmen des Browsers) */
+button.top-btn{padding:0;border:0;background:none;color:inherit}
+/* Sehr schmale Handys (320 px): Schriftzug etwas kleiner, damit Kopfzeile und vier Symbole ohne Querscrollen passen */
+@media (max-width:359px){.top{padding-inline-start:12px}.brand{font-size:27px}}
+/* Tippziele in Kopf und Fuß mindestens 44 px hoch (DESIGN.md), auch bei 320 px und einzeiligen Links */
+.brand{display:inline-flex;align-items:center;min-height:44px}
+.foot-cols a{display:flex;align-items:center;min-height:44px;padding-block:4px}
+.foot-lang a{display:inline-flex;align-items:center;min-height:44px}
