@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Im Match – REVIER</title>
+<meta name="theme-color" content="#0a0b0e">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/game.css">
+</head>
+<body class="game">
+<canvas id="view"></canvas>
+<div id="hud" class="hidden">
+  <div class="vignette" id="vignette"></div>
+  <div class="scope hidden" id="scope"><i></i></div>
+  <div class="top">
+    <div class="scorebar" id="scorebar"></div>
+    <div class="zones" id="zones"></div>
+    <div class="capture hidden" id="capture"><span></span><i><u></u></i></div>
+  </div>
+  <div class="tl"><canvas id="minimap" width="184" height="184"></canvas><div class="roomid" id="roomid"></div><div class="voicelist" id="voicelist"></div></div>
+  <div class="feed" id="feed"></div>
+  <div class="cross" id="cross"><i></i><i></i><i></i><i></i><b></b></div>
+  <div class="hitmark" id="hitmark"></div>
+  <div class="dmgdir" id="dmgdir"></div>
+  <div class="announce" id="announce"></div>
+  <div class="xp" id="xp"></div>
+  <div class="bl">
+    <div class="chatbox"><div class="chatlog" id="chatlog"></div><input id="chatin" class="hidden" maxlength="140" placeholder="Nachricht an alle – Enter sendet" aria-label="Chat"></div>
+    <div class="vitals"><div class="vrow"><span>Weste</span><i class="armor"><u id="armorbar"></u></i></div><div class="vrow"><b id="hpnum">100</b><i class="hp"><u id="hpbar"></u></i></div></div>
+  </div>
+  <div class="br"><div class="other" id="otherw"></div><div class="wname" id="wname"></div><div class="ammo"><b id="mag">30</b><span id="reserve">/ 120</span></div><div class="reload hidden" id="reloadbar"><u></u></div></div>
+</div>
+<div class="overlay" id="loading"><div class="box"><div class="brand"><i></i>REVIER</div><p id="loadtext">Match wird geladen …</p><div class="loadbar"><u></u></div></div></div>
+<div class="overlay hidden" id="start"><div class="box"><h2 id="start-title">Bereit?</h2><p id="start-sub"></p><button class="btn btn-acc btn-lg" id="start-btn">Klicken und losspielen</button><p class="hint">WASD laufen · Shift sprinten · C ducken/rutschen · Leertaste springen · R nachladen · Tab Punktestand · Esc Menü</p></div></div>
+<div class="overlay hidden" id="pause"><div class="box wide">
+  <h2>Pause</h2>
+  <div class="pgrid">
+    <div class="grid" style="gap:14px">
+      <button class="btn btn-acc btn-lg" id="resume">Weiterspielen</button>
+      <div class="field"><label for="set-sens" class="lr">Maus-Empfindlichkeit <b id="o-sens"></b></label><input type="range" id="set-sens" min="0.2" max="3" step="0.05"></div>
+      <div class="field"><label for="set-fov" class="lr">Sichtfeld <b id="o-fov"></b></label><input type="range" id="set-fov" min="60" max="110" step="1"></div>
+      <div class="field"><label for="set-vol" class="lr">Lautstärke <b id="o-vol"></b></label><input type="range" id="set-vol" min="0" max="1" step="0.05"></div>
+      <button class="btn" id="mic-btn">Sprachchat</button>
+      <button class="btn btn-red" id="leave">Match verlassen</button>
+    </div>
+    <div><h3 style="font-size:20px;margin-bottom:10px">Ausrüstung fürs nächste Leben</h3><div id="loadout-pick" class="grid" style="gap:8px"></div></div>
+  </div>
+</div></div>
+<div class="deathscreen hidden" id="death"><div><span class="eyebrow">Ausgeschaltet</span><h2 id="death-by"></h2><p id="death-sub"></p><div class="loadbar"><u id="death-bar"></u></div></div></div>
+<div class="overlay clear hidden" id="board"><div class="box wide" id="board-box"></div></div>
+<div class="overlay hidden" id="end"><div class="box wide" id="end-box"></div></div>
+<div class="overlay hidden" id="fatal"><div class="box"><h2>Das hat nicht geklappt</h2><p id="fatal-text"></p><a class="btn btn-acc btn-lg" href="/lobby">Zurück zur Lobby</a></div></div>
+<script type="module" src="/js/game/main.js"></script>
+</body>
+</html>

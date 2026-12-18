@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freunde – REVIER</title>
+<meta name="theme-color" content="#0a0b0e">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header id="nav"></header>
+<main class="page"><div class="wrap">
+  <div class="page-head"><div><span class="eyebrow">Freunde</span><h1 style="margin-top:12px">Deine Leute</h1><p>Such Spieler nach Name oder Spieler-ID, schick Anfragen und sieh, wer gerade online ist.</p></div><div id="my-id"></div></div>
+  <div class="two-col">
+    <div class="grid">
+      <section class="panel"><div class="panel-head"><h3>Spieler finden</h3></div>
+        <form class="search-big" id="search" role="search"><input class="input" id="q" placeholder="Name oder Spieler-ID, z. B. RV-123456" aria-label="Spieler suchen" autocomplete="off"><button class="btn btn-acc" style="height:52px" type="submit">Suchen</button></form>
+        <div id="results" style="padding:0 8px 8px"></div></section>
+      <section class="panel"><div class="panel-head"><h3>Freundesliste</h3><span class="chip" id="count">0</span></div><div id="friends" class="flist" style="max-height:none"></div></section>
+    </div>
+    <div class="grid">
+      <section class="panel"><div class="panel-head"><h3>Anfragen an dich</h3></div><div id="incoming" class="flist"></div></section>
+      <section class="panel"><div class="panel-head"><h3>Von dir verschickt</h3></div><div id="outgoing" class="flist"></div></section>
+    </div>
+  </div>
+</div></main>
+<footer id="foot"></footer>
+<script type="module" src="/js/friends.js"></script>
+</body>
+</html>

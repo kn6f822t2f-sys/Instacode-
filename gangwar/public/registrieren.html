@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konto erstellen – REVIER</title>
+<meta name="theme-color" content="#0a0b0e">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header id="nav"></header>
+<main class="auth" data-mode="register">
+  <aside class="auth-art"><canvas id="art" aria-hidden="true"></canvas><div><span class="eyebrow">Neu im Viertel</span><h2 style="margin-top:14px">Ein Konto, alles frei</h2><p>Lobby, Party mit Sprachchat, Freundesliste, Rangliste und dein Fortschritt. Kostenlos, ohne Download.</p></div></aside>
+  <section class="auth-form"><form class="auth-card" id="form" novalidate>
+    <div class="steps" aria-hidden="true"><i class="on"></i><i id="s2"></i><i id="s3"></i></div>
+    <h1>Konto erstellen</h1>
+    <p class="muted">Schon dabei? <a href="/login" id="swap" style="color:var(--acc);font-weight:600">Anmelden</a></p>
+    <div class="form-msg hidden" id="msg" role="alert"></div>
+    <div class="field"><label for="name">Spielername</label><input class="input" id="name" name="name" autocomplete="nickname" minlength="3" maxlength="16" required autofocus><span class="hint">3–16 Zeichen. So sehen dich andere im Match.</span></div>
+    <div class="field"><label for="email">E-Mail</label><input class="input" id="email" name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="password">Passwort</label><input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required><span class="hint">Mindestens 8 Zeichen.</span></div>
+    <div class="field"><label id="gang-label">Deine Gang</label><div class="gang-pick" id="gangs" role="radiogroup" aria-labelledby="gang-label"></div></div>
+    <button class="btn btn-acc btn-lg" type="submit">Konto erstellen</button>
+    <p class="hint">Deine Gang kannst du später im Konto wechseln.</p>
+  </form></section>
+</main>
+<footer id="foot"></footer>
+<script type="module" src="/js/auth.js"></script>
+</body>
+</html>

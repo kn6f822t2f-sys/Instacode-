@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REVIER – Gangwar-Shooter im Browser</title>
+<meta name="description" content="REVIER ist ein schneller Gangwar-Shooter direkt im Browser: Reviere erobern, Party mit Sprachchat, Freunde, acht Figuren und sieben Waffen.">
+<meta name="theme-color" content="#0a0b0e">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header id="nav"></header>
+<main>
+  <section class="hero">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="wrap hero-in">
+      <span class="eyebrow">Gangwar-Shooter · direkt im Browser</span>
+      <h1 style="margin-top:18px"><span><b>Dein Revier.</b></span><span><b style="--d:.12s">Deine</b></span><span><em><b style="--d:.24s">Regeln.</b></em></span></h1>
+      <p class="hero-sub">Zwei Gangs, drei Reviere, ein Hafenviertel. Stell deine Party zusammen, wähl Figur und Waffe und hol dir die Straße – ohne Download, in Sekunden im Match.</p>
+      <div class="hero-cta" id="hero-cta"></div>
+      <div class="hero-stats">
+        <div><b class="num" id="st-online">0</b><span><i class="live-dot"></i>Gerade online</span></div>
+        <div><b class="num" id="st-players">0</b><span>Spieler registriert</span></div>
+        <div><b class="num" id="st-matches">0</b><span>Laufende Matches</span></div>
+      </div>
+    </div>
+    <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Das Spiel</span><h2>Alles, was ein Shooter braucht</h2><p>Kein Launcher, kein Patch-Tag. REVIER läuft im Browser und bringt trotzdem Lobby, Party, Freunde und Fortschritt mit.</p></div>
+      <div class="feat-grid" id="feat-grid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="modi" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Spielmodi</span><h2>Drei Arten, die Straße zu regeln</h2></div>
+      <div class="mode-grid" id="mode-grid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="arsenal" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Arsenal</span><h2>Sieben Waffen, jede mit eigenem Charakter</h2><p>Rückstoß, Streuung, Reichweite und Nachladezeit unterscheiden sich spürbar. Zieh das Modell mit der Maus und sieh es dir von allen Seiten an.</p></div>
+      <div class="showcase reveal">
+        <div class="pick-list" id="weapon-list" role="tablist" aria-label="Waffen"></div>
+        <div class="panel stage"><canvas id="weapon-canvas" aria-label="3D-Ansicht der Waffe"></canvas><div class="stage-info" id="weapon-info"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="figuren" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Figuren</span><h2>Acht Gesichter aus dem Viertel</h2><p>Drei sind von Anfang an dabei, die anderen holst du dir mit dem Geld aus deinen Matches.</p></div>
+      <div class="char-strip" id="char-strip"></div>
+    </div>
+  </section>
+
+  <section class="section" id="lobby" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Lobby</span><h2 id="lobby-title">Deine Zentrale vor jedem Match</h2><p id="lobby-sub">Party zusammenstellen, Sprachchat starten, Modus wählen, losspielen. Ohne Konto siehst du hier nur eine Vorschau.</p></div>
+      <div class="lock-wrap reveal" id="lobby-wrap"></div>
+    </div>
+  </section>
+
+  <section class="section" id="rangliste" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Rangliste</span><h2>Wer hält das Viertel?</h2></div>
+      <div class="two-col reveal">
+        <div class="panel"><div class="panel-head"><h3>Beste Spieler</h3><a class="btn btn-sm" href="/rangliste">Ganze Rangliste</a></div><div id="lb-top"></div></div>
+        <div class="panel"><div class="panel-head"><h3>Gangs</h3></div><div id="lb-gangs" style="padding:8px"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="steuerung" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Steuerung</span><h2>In zehn Sekunden gelernt</h2><p>Gespielt wird mit Maus und Tastatur. Empfindlichkeit, Sichtfeld und Lautstärke stellst du im Spiel ein.</p></div>
+      <div class="panel panel-pad reveal"><div class="keys" id="keys"></div></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap"><div class="panel cta-band reveal"><h2>Das Viertel wartet nicht</h2><p>Konto anlegen dauert eine halbe Minute. Danach hast du Lobby, Freundesliste und dein erstes Match.</p><div id="cta-bottom"></div></div></div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script type="module" src="/js/landing.js"></script>
+</body>
+</html>
