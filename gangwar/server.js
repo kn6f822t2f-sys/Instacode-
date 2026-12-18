@@ -13,7 +13,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 4000;
 const PROD = process.env.NODE_ENV === 'production';
 const app = express();
-app.set('trust proxy', 1);
+if (process.env.TRUST_PROXY) app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '20kb' }));
 app.use((req, res, next) => {
@@ -27,7 +27,8 @@ app.use((req, res, next) => {
 // ---------- Hilfen ----------
 const cookieOf = (req, name) => {
   const m = (req.headers.cookie || '').match(new RegExp('(?:^|; )' + name + '=([^;]+)'));
-  return m ? decodeURIComponent(m[1]) : null;
+  if (!m) return null;
+  try { return decodeURIComponent(m[1]); } catch { return null; }
 };
 const authUser = (req) => sessionUser(cookieOf(req, 'rv_session'));
 const fail = (res, code, msg) => res.status(code).json({ error: msg });
@@ -176,7 +177,7 @@ app.post('/api/me/password', need, (req, res) => {
 app.delete('/api/me', need, (req, res) => {
   const u = req.user;
   if (!checkPassword(String(req.body.password || ''), u.pass)) return fail(res, 401, 'Das Passwort stimmt nicht.');
-  leaveParty(u.id);
+  leaveParty(u.id); invites.delete(u.id);
   for (const o of Object.values(db.users)) {
     o.friends = o.friends.filter((x) => x !== u.id); o.reqIn = o.reqIn.filter((x) => x !== u.id); o.reqOut = o.reqOut.filter((x) => x !== u.id);
   }
@@ -251,11 +252,11 @@ app.post('/api/friends/remove', need, friendAction((u, o) => { rm(u.friends, o.i
 // ---------- Arsenal ----------
 app.post('/api/shop/buy', need, (req, res) => {
   const u = req.user, { type, id } = req.body || {};
-  const item = type === 'weapon' ? WEAPONS[id] : type === 'char' ? CHARACTERS.find((c) => c.id === id) : null;
+  const item = typeof id !== 'string' ? null : type === 'weapon' ? (Object.hasOwn(WEAPONS, id) ? WEAPONS[id] : null) : type === 'char' ? CHARACTERS.find((c) => c.id === id) : null;
   if (!item) return fail(res, 404, 'Das gibt es nicht.');
   const list = type === 'weapon' ? u.owned.weapons : u.owned.chars;
   if (list.includes(id)) return fail(res, 400, 'Das gehört dir schon.');
-  if (u.cash < item.price) return fail(res, 400, `Dir fehlen ${item.price - u.cash} $. Spiel ein paar Runden, dann reicht es.`);
+  if (!(u.cash >= item.price)) return fail(res, 400, `Dir fehlen ${item.price - u.cash} $. Spiel ein paar Runden, dann reicht es.`);
   u.cash -= item.price; list.push(id);
   save();
   res.json({ me: me(u) });
@@ -298,7 +299,7 @@ function ensureParty(uid) {
   let pid = partyOf.get(uid);
   if (pid) return parties.get(pid);
   let id; do { id = crypto.randomBytes(3).toString('hex').toUpperCase(); } while (parties.has(id));
-  const p = { id, leader: uid, members: [uid], ready: new Set(), mode: 'gangwar', voice: new Set() };
+  const p = { id, leader: uid, members: [uid], ready: new Set(), mode: 'gangwar', voice: new Set(), kicked: new Set() };
   parties.set(id, p); partyOf.set(uid, id);
   return p;
 }
@@ -309,13 +310,14 @@ function leaveParty(uid) {
   rm(p.members, uid); p.ready.delete(uid); p.voice.delete(uid);
   sendTo(uid, { t: 'party', party: null });
   for (const m of p.members) sendTo(m, { t: 'rtc:leave', pid: db.users[uid]?.pid });
-  if (!p.members.length) { parties.delete(pid); return; }
+  if (!p.members.length) { parties.delete(pid); for (const m of invites.values()) m.delete(pid); return; }
   if (p.leader === uid) p.leader = p.members[0];
   pushParty(p);
   const u = db.users[uid]; if (u) notifyFriends(u);
 }
 function joinParty(uid, p) {
   if (p.members.includes(uid)) return null;
+  if (p.kicked.has(uid)) return 'Du wurdest aus dieser Party entfernt.';
   if (p.members.length >= 5) return 'Die Party ist voll.';
   leaveParty(uid);
   p.members.push(uid); partyOf.set(uid, p.id);
@@ -346,13 +348,13 @@ function createRoom(mode, opts) {
   return room;
 }
 function startMatch(user, { mode, priv, bots }) {
-  if (!MODES[mode]) mode = 'gangwar';
+  if (typeof mode !== 'string' || !Object.hasOwn(MODES, mode)) mode = 'gangwar';
   const p = parties.get(partyOf.get(user.id));
   if (p && p.leader !== user.id) return 'Nur der Anführer der Party kann das Match starten.';
   const members = p ? p.members.filter(isOnline) : [user.id];
   if (p) { const waiting = members.filter((m) => m !== user.id && !p.ready.has(m)); if (waiting.length) return 'Noch nicht alle in der Party sind bereit.'; }
   let room = null;
-  if (!priv) for (const r of rooms.values()) if (!r.priv && !r.ended && r.mode.id === mode && r.timeLeft > 120 && r.freeSlots() >= members.length) { room = r; break; }
+  if (!priv) for (const r of rooms.values()) if (!r.priv && !r.ended && r.mode.id === mode && r.timeLeft > 120 && r.canSeat(members.length)) { room = r; break; }
   if (!room) room = createRoom(mode, { priv: !!priv, bots: priv ? bots !== false : true });
   room.reserve(members.map((m) => db.users[m].pid));
   for (const m of members) sendTo(m, { t: 'match', room: room.id, mode });
@@ -382,6 +384,7 @@ function onConnect(ws, uid) {
   const p = parties.get(partyOf.get(uid));
   ws.send(JSON.stringify({ t: 'hello', me: me(user), party: p ? partyState(p) : null, chat: chatLog.slice(-30), invites: [...(invites.get(uid) || [])].map(([id, from]) => ({ party: id, from: db.users[from] && pub(db.users[from]) })).filter((i) => i.from && parties.has(i.party)) }));
   if (first) notifyFriends(user);
+  ws.on('error', () => {});
   ws.on('pong', () => { ws.alive = true; });
   ws.on('message', (raw) => {
     let m; try { m = JSON.parse(raw); } catch { return; }
@@ -407,7 +410,8 @@ function onMessage(ws, u, m) {
       const room = rooms.get(String(m.room || '').toUpperCase());
       if (!room) return ws.send(JSON.stringify({ t: 'g:error', msg: 'Dieses Match gibt es nicht mehr.' }));
       // gleiche Person in einem anderen Tab: alte Verbindung lösen
-      for (const o of conns.get(u.id)) if (o !== ws && o.room) { o.room.leave(o.ent, o.room !== room); }
+      if (ws.room && ws.room !== room) ws.room.leave(ws.ent, true);
+      for (const o of conns.get(u.id)) if (o !== ws && o.room) { o.room.leave(o.ent, o.room !== room); if (o.readyState === 1) o.send(JSON.stringify({ t: 'g:error', msg: 'Dieses Match läuft jetzt in einem anderen Tab.' })); }
       room.join(u, ws);
       notifyFriends(u);
       return;
@@ -416,7 +420,7 @@ function onMessage(ws, u, m) {
     if (ws.room) ws.room.handle(ws.ent, m);
     return;
   }
-  if (limited('ws:' + u.id, 40, 10000)) return;
+  if (m.t === 'rtc') { if (limited('rtc:' + u.id, 600, 10000)) return; } else if (limited('ws:' + u.id, 40, 10000)) return;
   switch (m.t) {
     case 'chat': {
       const text = String(m.text || '').trim().slice(0, 200);
@@ -434,6 +438,7 @@ function onMessage(ws, u, m) {
       const p = ensureParty(u.id);
       if (p.members.length >= 5) return ws.send(JSON.stringify({ t: 'toast', kind: 'error', text: 'Die Party ist voll.' }));
       if (!invites.has(o.id)) invites.set(o.id, new Map());
+      p.kicked.delete(o.id);
       invites.get(o.id).set(p.id, u.id);
       pushParty(p);
       sendTo(o.id, { t: 'party:invite', party: p.id, from: pub(u) });
@@ -459,12 +464,13 @@ function onMessage(ws, u, m) {
     case 'party:kick': {
       const p = parties.get(partyOf.get(u.id)), o = userByPid(m.pid);
       if (!p || p.leader !== u.id || !o || o.id === u.id || !p.members.includes(o.id)) return;
+      p.kicked.add(o.id); invites.get(o.id)?.delete(p.id);
       leaveParty(o.id);
       sendTo(o.id, { t: 'toast', kind: 'error', text: 'Du wurdest aus der Party entfernt.' });
       break;
     }
     case 'party:ready': { const p = parties.get(partyOf.get(u.id)); if (!p) return; if (m.ready) p.ready.add(u.id); else p.ready.delete(u.id); pushParty(p); break; }
-    case 'party:mode': { const p = parties.get(partyOf.get(u.id)); if (!p || p.leader !== u.id || !MODES[m.mode]) return; p.mode = m.mode; pushParty(p); break; }
+    case 'party:mode': { const p = parties.get(partyOf.get(u.id)); if (!p || p.leader !== u.id || typeof m.mode !== 'string' || !Object.hasOwn(MODES, m.mode)) return; p.mode = m.mode; pushParty(p); break; }
     case 'voice': { const p = parties.get(partyOf.get(u.id)); if (!p) return; if (m.on) p.voice.add(u.id); else { p.voice.delete(u.id); for (const x of p.members) if (x !== u.id) sendTo(x, { t: 'rtc:leave', pid: u.pid }); } pushParty(p); break; }
     case 'rtc': {
       // Signalisierung für den Sprachchat – nur innerhalb der eigenen Party
@@ -473,11 +479,12 @@ function onMessage(ws, u, m) {
       sendTo(o.id, { t: 'rtc', from: u.pid, data: m.data });
       break;
     }
-    case 'play': { const err = startMatch(u, m); if (err) ws.send(JSON.stringify({ t: 'toast', kind: 'error', text: err })); break; }
+    case 'play': { if (limited('room:' + u.id, 6, 60000)) return; const err = startMatch(u, m); if (err) ws.send(JSON.stringify({ t: 'toast', kind: 'error', text: err })); break; }
     case 'joincode': {
       const room = rooms.get(String(m.code || '').trim().toUpperCase());
       if (!room || room.ended) return ws.send(JSON.stringify({ t: 'toast', kind: 'error', text: 'Zu dieser Spiel-ID läuft kein Match.' }));
       if (room.freeSlots() <= 0) return ws.send(JSON.stringify({ t: 'toast', kind: 'error', text: 'Das Match ist voll.' }));
+      if (limited('room:' + u.id, 6, 60000)) return;
       room.reserve([u.pid]);
       ws.send(JSON.stringify({ t: 'match', room: room.id, mode: room.mode.id }));
       break;

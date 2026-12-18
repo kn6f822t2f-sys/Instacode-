@@ -120,7 +120,7 @@ function connect() {
   ws.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch { return; }
     switch (m.t) {
-      case 'hello': state.me = m.me; state.party = m.party; for (const i of m.invites || []) showInvite(i); break;
+      case 'hello': state.me = m.me; state.party = m.party; renderDock(); emit('party', { party: m.party }); for (const i of m.invites || []) showInvite(i); break;
       case 'party': state.party = m.party; renderDock(); break;
       case 'toast': toast(m.text, m.kind); break;
       case 'party:invite': showInvite(m); break;

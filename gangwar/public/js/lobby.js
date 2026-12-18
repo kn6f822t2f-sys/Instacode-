@@ -16,6 +16,13 @@ const isLeader = () => !state.party || state.party.leader === state.me.pid;
 const curMode = () => (state.party ? state.party.mode : mode);
 const copy = (text, what) => navigator.clipboard?.writeText(text).then(() => toast(what + ' kopiert.'), () => toast(text));
 
+// Eingabefelder nur einmal bauen, damit getippte Codes ein Neuzeichnen überstehen
+const gameCodeForm = h('form', { style: { display: 'flex', gap: '8px' }, onsubmit: (e) => { e.preventDefault(); const v = e.target.code.value.trim(); if (v) send({ t: 'joincode', code: v }); } },
+        h('input', { class: 'input', name: 'code', placeholder: 'z. B. A1B2C3', maxlength: 6, 'aria-label': 'Spiel-ID', style: { textTransform: 'uppercase', letterSpacing: '.1em' } }),
+        h('button', { class: 'btn', style: { height: '46px' } }, 'Los'));
+const partyCodeForm = h('form', { style: { display: 'flex', gap: '6px' }, onsubmit: (e) => { e.preventDefault(); const v = e.target.code.value.trim(); if (v) { send({ t: 'party:join', code: v }); e.target.reset(); } } },
+        h('input', { class: 'input', name: 'code', placeholder: 'Code eingeben', maxlength: 6, 'aria-label': 'Party-Code eingeben', style: { height: '34px', width: '138px', textTransform: 'uppercase' } }),
+        h('button', { class: 'btn btn-sm' }, 'Beitreten'));
 // ---------- Links: Modus, Spiel-ID, Profil ----------
 function renderLeft() {
   const u = state.me, xp = xpProgress(u.xp), g = gangById(u.gang), lead = isLeader();
@@ -30,9 +37,7 @@ function renderLeft() {
         priv ? h('label', { style: { display: 'flex', gap: '9px', alignItems: 'center', padding: '0 4px', fontSize: '14px' } },
           h('input', { type: 'checkbox', checked: bots, onchange: (e) => { bots = e.target.checked; } }), 'Freie Plätze mit Bots füllen') : null)),
     h('section', { class: 'panel panel-pad' }, h('h3', { style: { fontSize: '20px', marginBottom: '12px' } }, 'Mit Spiel-ID beitreten'),
-      h('form', { style: { display: 'flex', gap: '8px' }, onsubmit: (e) => { e.preventDefault(); const v = e.target.code.value.trim(); if (v) send({ t: 'joincode', code: v }); } },
-        h('input', { class: 'input', name: 'code', placeholder: 'z. B. A1B2C3', maxlength: 6, 'aria-label': 'Spiel-ID', style: { textTransform: 'uppercase', letterSpacing: '.1em' } }),
-        h('button', { class: 'btn', style: { height: '46px' } }, 'Los'))),
+      gameCodeForm),
     h('section', { class: 'panel panel-pad' },
       h('div', { style: { display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '14px' } }, avatar(u.char, 52),
         h('div', { style: { minWidth: 0 } }, h('b', { style: { fontSize: '17px' } }, u.name), h('div', { class: 'muted', style: { fontSize: '13px' } }, h('i', { class: 'gang-dot', vars: { '--c': g.color } }), g.name))),
@@ -64,9 +69,7 @@ function renderParty() {
     h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } },
       p ? h('button', { class: 'chip', title: 'Party-Code kopieren', onclick: () => copy(p.id, 'Party-Code') }, 'Party-Code ', h('b', {}, p.id), icon('copy', 14))
         : h('button', { class: 'btn btn-sm', onclick: () => send({ t: 'party:create' }) }, icon('plus', 16), 'Party eröffnen'),
-      h('form', { style: { display: 'flex', gap: '6px' }, onsubmit: (e) => { e.preventDefault(); const v = e.target.code.value.trim(); if (v) { send({ t: 'party:join', code: v }); e.target.reset(); } } },
-        h('input', { class: 'input', name: 'code', placeholder: 'Code eingeben', maxlength: 6, 'aria-label': 'Party-Code eingeben', style: { height: '34px', width: '138px', textTransform: 'uppercase' } }),
-        h('button', { class: 'btn btn-sm' }, 'Beitreten')),
+      partyCodeForm,
       p ? h('button', { class: 'btn btn-sm ' + (voice.on ? 'btn-acc' : ''), 'aria-pressed': voice.on, onclick: () => (voice.on ? stopVoice() : startVoice()) }, icon(voice.on ? 'mic' : 'micOff', 16), voice.on ? 'Sprachchat an' : 'Sprachchat') : null,
       p && voice.on ? h('button', { class: 'btn btn-sm', 'aria-pressed': voice.muted, onclick: toggleMute }, voice.muted ? 'Stumm' : 'Mikro offen') : null,
       p ? h('button', { class: 'btn btn-sm btn-red', onclick: () => { stopVoice(); send({ t: 'party:leave' }); } }, 'Verlassen') : null));
@@ -136,7 +139,7 @@ on('presence', renderFriends);
 on('chat', (m) => { chat[m.ch].push(m); if (chat[m.ch].length > 80) chat[m.ch].shift(); if (m.ch === chatTab) renderChat(); else if (m.ch === 'party') toast(`${m.from.name}: ${m.text}`, 'invite'); });
 on('voice:state', renderParty);
 on('voice:levels', (levels) => { for (const el of slotsEl.querySelectorAll('.slot.filled')) el.classList.toggle('speaking', (levels.get(el.dataset.pid) || 0) > 0.04); });
-on('toast', () => { searching = false; renderParty(); });
+on('toast', () => { if (searching) { searching = false; renderParty(); } });
 on('open', () => { $('#conn').replaceChildren(h('i', { class: 'live-dot' }), 'Verbunden'); });
 on('close', () => { $('#conn').textContent = 'Verbindung wird wiederhergestellt …'; });
 

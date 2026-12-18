@@ -248,6 +248,7 @@ function syncRoster(list) {
     } else G.ents.get(r.n).info = r;
   }
   for (const [n, e] of G.ents) if (!seen.has(n)) { scene.remove(e.g); G.ents.delete(n); G.roster.delete(n); }
+  for (const n of [...G.roster.keys()]) if (!seen.has(n)) G.roster.delete(n);
   hitMeshes = [...G.ents.values()].filter((e) => isEnemy(e.info.team)).flatMap((e) => e.g.userData.hits);
   if (!$('#board').classList.contains('hidden')) showBoard(true);
 }
@@ -301,7 +302,7 @@ function fire() {
   if (c.mag <= 0) { if (!P.triggerUsed) sfx.empty(); P.triggerUsed = true; startReload(); return; }
   if (!w.auto && P.triggerUsed) return;
   P.triggerUsed = true;
-  c.mag--; P.nextShot = now + 60 / w.rpm;
+  c.mag--; P.nextShot = (now - P.nextShot < 0.05 ? P.nextShot : now) + 60 / w.rpm;
   const speed = Math.hypot(P.vel.x, P.vel.z);
   let spread = (w.spread + (w.adsSpread - w.spread) * P.ads) * (1 + P.bloom) * (P.onGround ? 1 : 2.4) * (1 + (speed / 8) * (1 - P.ads * 0.5)) * (P.crouch ? 0.75 : 1);
   camera.getWorldPosition(camPos); camera.getWorldDirection(fwd); right.crossVectors(fwd, UP).normalize(); upv.crossVectors(right, fwd);
@@ -328,17 +329,17 @@ function fire() {
   }
   send({ t: 'g:shoot', w: c.id, o: muzzle.toArray(), e: firstEnd.toArray(), h: [...hits].map(([k, n]) => { const [id, zone] = k.split('|'); return [+id, zone, n]; }) });
   const rc = w.recoil * (1 - P.ads * 0.25) * (P.crouch ? 0.8 : 1);
-  P.pitch += rc * 0.45; P.yaw += (Math.random() - 0.5) * rc * 0.5; P.punchP += rc * 0.9; P.punchY += (Math.random() - 0.5) * rc * 0.6;
+  P.pitch = Math.min(1.5, P.pitch + rc * 0.45); P.yaw += (Math.random() - 0.5) * rc * 0.5; P.punchP += rc * 0.9; P.punchY += (Math.random() - 0.5) * rc * 0.6;
   P.kick = Math.min(1.4, P.kick + 0.5 + w.recoil * 6); P.bloom = Math.min(2.2, P.bloom + (w.auto ? 0.32 : 0.6));
   flash.material.opacity = 1; flash.scale.setScalar(0.16 + Math.random() * 0.1 + w.dmg * 0.0012); flash.material.rotation = Math.random() * 6;
   flashLight.position.copy(muzzle); flashLight.intensity = 30;
   sfx.shot(c.id, 0, 0);
   renderAmmo();
-  if (c.mag === 0) setTimeout(startReload, 180);
+  if (c.mag === 0) setTimeout(() => { if (curW() === c) startReload(); }, 180);
 }
 
 // ---------- Eingaben ----------
-const GAME_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'KeyC', 'ControlLeft', 'KeyR', 'Tab', 'Digit1', 'Digit2', 'KeyQ']);
+const GAME_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'KeyC', 'KeyR', 'Tab', 'Digit1', 'Digit2', 'KeyQ']);
 addEventListener('keydown', (e) => {
   if (chatOpen) {
     if (e.code === 'Enter') { const t = hud.chatIn.value.trim(); if (t) send({ t: 'g:chat', text: t }); closeChat(); e.preventDefault(); }
@@ -370,7 +371,12 @@ addEventListener('mousemove', (e) => {
   P.yaw -= e.movementX * k; P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch - e.movementY * k));
 });
 addEventListener('blur', () => { keys.clear(); mouse.l = mouse.r = false; });
-function lock() { sfx.init(); const p = canvas.requestPointerLock?.(); if (p?.catch) p.catch(() => {}); }
+function lock(retry = true) {
+  sfx.init();
+  // Chrome lehnt die Maussperre kurz nach Esc ab – dann einmal nachfassen
+  const again = () => { if (retry && !isLocked() && !G.ended) setTimeout(() => lock(false), 1300); };
+  try { const p = canvas.requestPointerLock?.(); if (p?.catch) p.catch(again); } catch { again(); }
+}
 document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement === canvas) { setPaused(false); $('#start').classList.add('hidden'); started = true; }
   else if (started && !G.ended && !DEBUG) { setPaused(true); }
@@ -378,7 +384,7 @@ document.addEventListener('pointerlockchange', () => {
 function setPaused(v) {
   paused = v; keys.clear(); mouse.l = mouse.r = false;
   $('#pause').classList.toggle('hidden', !v);
-  if (v) renderPause();
+  if (v) { if (chatOpen) closeChat(); renderPause(); }
 }
 $('#start-btn').addEventListener('click', () => { lock(); if (DEBUG) { started = true; $('#start').classList.add('hidden'); } });
 $('#resume').addEventListener('click', () => { lock(); if (DEBUG) setPaused(false); });
@@ -508,7 +514,7 @@ function update(dt) {
   // Bewegung
   let fx = 0, fz = 0;
   if (input) { if (keys.has('KeyW')) fz += 1; if (keys.has('KeyS')) fz -= 1; if (keys.has('KeyD')) fx += 1; if (keys.has('KeyA')) fx -= 1; }
-  const wantCrouch = input && (keys.has('KeyC') || keys.has('ControlLeft'));
+  const wantCrouch = input && keys.has('KeyC');
   const sprint = input && keys.has('ShiftLeft') && fz > 0 && !wantCrouch && P.ads < 0.3;
   const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
   let wx = -sy * fz + cy * fx, wz = -cy * fz - sy * fx; const wl = Math.hypot(wx, wz); if (wl > 0) { wx /= wl; wz /= wl; }
@@ -555,7 +561,7 @@ function update(dt) {
   P.eye += (eyeT - P.eye) * Math.min(1, dt * (P.alive ? 13 : 5));
   const bobY = P.onGround && P.alive ? Math.sin(P.bob * 2) * 0.028 * Math.min(1, speed / 5) * (1 - P.ads * 0.8) : 0;
   camera.position.set(P.pos.x, P.pos.y + P.eye + bobY - P.fall * 0.12, P.pos.z);
-  camera.rotation.set(P.pitch + P.punchP, P.yaw + P.punchY, (P.sliding > 0 ? 0.06 : 0) + (!P.alive ? Math.min(0.9, (now - P.deadAt) * 2.2) : 0));
+  camera.rotation.set(Math.max(-1.55, Math.min(1.55, P.pitch + P.punchP)), P.yaw + P.punchY, (P.sliding > 0 ? 0.06 : 0) + (!P.alive ? Math.min(0.9, (now - P.deadAt) * 2.2) : 0));
   const zoom = 1 + (w.zoom - 1) * P.ads, fov = (2 * Math.atan(Math.tan((settings.fov * Math.PI) / 360) / zoom) * 180) / Math.PI + (sprint ? 4 : 0) * Math.min(1, speed / 7);
   if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 14); camera.updateProjectionMatrix(); }
   const scoped = w.scope && P.ads > 0.85 && P.alive;

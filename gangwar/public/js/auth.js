@@ -4,7 +4,8 @@ import { createStage } from '/js/preview3d.js';
 
 const me = await boot({ socket: false });
 const next = new URLSearchParams(location.search).get('next');
-const target = next && next.startsWith('/') && !next.startsWith('//') ? next : '/lobby';
+let target = '/lobby';
+try { const u = new URL(next || '', location.origin); if (next && next.startsWith('/') && u.origin === location.origin) target = u.pathname + u.search + u.hash; } catch { /* bleibt /lobby */ }
 if (me) location.replace(target);
 
 const mode = $('main').dataset.mode, form = $('#form'), msg = $('#msg');

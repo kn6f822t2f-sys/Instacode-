@@ -10,7 +10,7 @@ npm install
 npm start          # http://localhost:4000
 ```
 
-Node 20 oder neuer. Umgebungsvariablen: `PORT` (Standard 4000), `DATA_DIR` (Ordner für `db.json`, Standard `./data`).
+Node 20 oder neuer. Umgebungsvariablen: `PORT` (Standard 4000), `DATA_DIR` (Ordner für `db.json`, Standard `./data`), `TRUST_PROXY=1` (nur setzen, wenn der Server hinter einem Reverse-Proxy läuft, damit die Anmelde-Limits die echte IP sehen).
 
 ## Seiten
 

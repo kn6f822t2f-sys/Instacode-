@@ -76,12 +76,20 @@ on('party', ({ party }) => {
   for (const pid of [...peers.keys()]) { const m = party.members.find((x) => x.pid === pid); if (!m || !m.voice) closePeer(pid); }
 });
 
-export async function startVoice() {
-  if (voice.on) return true;
+let starting = null;
+export function startVoice() {
+  if (voice.on) return Promise.resolve(true);
+  return (starting ||= doStart().finally(() => { starting = null; }));
+}
+const voiceOff = () => { sessionStorage.removeItem('rv_voice'); if (state.party?.members.some((m) => m.pid === state.me.pid && m.voice)) send({ t: 'voice', on: false }); };
+async function doStart() {
   if (!state.party) { toast('Der Sprachchat läuft in der Party. Lade zuerst jemanden ein.', 'error'); return false; }
   if (!navigator.mediaDevices?.getUserMedia) { toast('Dein Browser unterstützt hier kein Mikrofon. Über https oder localhost klappt es.', 'error'); return false; }
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
-  catch { toast('Kein Zugriff aufs Mikrofon. Erlaub es in der Adressleiste und versuch es noch einmal.', 'error'); return false; }
+  let s;
+  try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  catch { voiceOff(); toast('Kein Zugriff aufs Mikrofon. Erlaub es in der Adressleiste und versuch es noch einmal.', 'error'); return false; }
+  if (!state.party) { s.getTracks().forEach((t) => t.stop()); sessionStorage.removeItem('rv_voice'); return false; }
+  stream = s; clearInterval(meter);
   voice.on = true; voice.muted = false;
   sessionStorage.setItem('rv_voice', '1');
   localAnalyser = analyserFor(stream);

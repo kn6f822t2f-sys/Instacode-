@@ -89,7 +89,7 @@ export function damageFalloff(w, dist) {
 export class Room {
   constructor(id, modeId, opts, hooks) {
     this.id = id;
-    this.mode = MODES[modeId] || MODES.gangwar;
+    this.mode = typeof modeId === 'string' && Object.hasOwn(MODES, modeId) ? MODES[modeId] : MODES.gangwar;
     this.priv = !!opts.priv;
     this.fill = opts.bots !== false;
     this.hooks = hooks;
@@ -145,13 +145,17 @@ export class Room {
     return e;
   }
 
+  teamHumans(t) { return this.humans.filter((e) => e.team === t).length + [...this.reserved.values()].filter((r) => r.team === t).length; }
+  canSeat(n) { return this.freeSlots() >= n && (this.mode.teams === 0 || Math.min(this.teamHumans(0), this.teamHumans(1)) + n <= this.mode.size / 2); }
   reserve(pids, team) {
     const ffa = this.mode.teams === 0;
     if (!ffa && (team === undefined || team === null)) {
-      const h0 = this.humans.filter((e) => e.team === 0).length, h1 = this.humans.filter((e) => e.team === 1).length;
-      team = h0 <= h1 ? 0 : 1;
+      team = this.teamHumans(0) <= this.teamHumans(1) ? 0 : 1;
     }
-    for (const pid of pids) this.reserved.set(pid, { team: ffa ? null : team, until: Date.now() + 30000 });
+    for (const pid of pids) {
+      if (this.reserved.has(pid) || this.ents.some((x) => x.pid === pid)) continue;
+      this.reserved.set(pid, { team: ffa ? null : team, until: Date.now() + 30000 });
+    }
     // Bots Platz machen lassen
     if (this.fill) this.trimBots();
   }
@@ -211,7 +215,9 @@ export class Room {
     if (!e || e.bot) return;
     if (e.ws) { e.ws.room = null; e.ws.ent = null; }
     e.ws = null;
-    if (immediate) { this.dropHuman(e); } else e.goneAt = Date.now() + 8000;
+    // Wer tot oder gerade getroffen ist, bleibt kurz im Match – sonst wäre Neuverbinden eine Gratis-Heilung
+    const keep = !this.ended && (!e.alive || this.now - (e.lastHurt || -99) < 6);
+    if (immediate && !keep) { this.dropHuman(e); } else e.goneAt = Date.now() + 8000;
   }
   dropHuman(e) {
     const team = e.team;
@@ -249,7 +255,7 @@ export class Room {
     e.hp = PLAYER.hp; e.armor = PLAYER.armor; e.alive = true; e.crouch = false;
     e.protUntil = this.now + 2.5; e.lastHurt = -99;
     if (e.bot) { e.path = []; e.target = null; e.ammo = WEAPONS[e.weapon].mag; e.reloadUntil = 0; e.goalAt = 0; e.sx = e.x; e.sz = e.z; e.stuckAt = this.now + 3; }
-    else e.weapon = e.loadout.primary;
+    else { if (e.nextLoadout) { e.loadout = e.nextLoadout; e.nextLoadout = null; } e.weapon = e.loadout.primary; e.stAt = this.now; }
     this.broadcast({ t: 'g:spawn', n: e.n, x: e.x, z: e.z, yaw: r2(e.yaw), w: e.weapon });
   }
 
@@ -290,7 +296,12 @@ export class Room {
         if (!Array.isArray(a) || a.length < 7 || !a.every(Number.isFinite)) return;
         if (!e.alive) return;
         const lim = MAP.size - 0.3;
-        e.x = Math.max(-lim, Math.min(lim, a[0])); e.y = Math.max(0, Math.min(30, a[1])); e.z = Math.max(-lim, Math.min(lim, a[2]));
+        const nx = Math.max(-lim, Math.min(lim, a[0])), ny = Math.max(0, Math.min(30, a[1])), nz = Math.max(-lim, Math.min(lim, a[2]));
+        // kein Teleportieren und kein Stehen in Wänden; die erlaubte Strecke wächst mit der Zeit seit der letzten gültigen Meldung
+        const el = Math.max(0.05, this.now - (e.stAt ?? this.now));
+        if (Math.hypot(nx - e.x, nz - e.z) > 12 * el + 2) return;
+        if (MAP.boxes.some((b) => nx > b.minX + 0.15 && nx < b.maxX - 0.15 && nz > b.minZ + 0.15 && nz < b.maxZ - 0.15 && ny + 0.15 < b.maxY && ny + 1.2 > b.minY)) return;
+        e.x = nx; e.y = ny; e.z = nz; e.stAt = this.now;
         e.yaw = a[3]; e.pitch = Math.max(-1.6, Math.min(1.6, a[4]));
         e.crouch = !!(a[5] & 1); e.moving = !!(a[5] & 2);
         const w = WEAPON_LIST[a[6] | 0];
@@ -299,10 +310,13 @@ export class Room {
       }
       case 'g:shoot': {
         if (!e.alive) return;
-        const w = WEAPONS[m.w];
+        const w = typeof m.w === 'string' && Object.hasOwn(WEAPONS, m.w) ? WEAPONS[m.w] : null;
         if (!w || (m.w !== e.loadout.primary && m.w !== e.loadout.secondary)) return;
-        if (this.now - e.lastShot < (60 / w.rpm) * 0.7) return;
-        e.lastShot = this.now;
+        // Feuerrate über echte Zeit mit kleinem Puffer, damit gebündelte Pakete nicht verloren gehen
+        const iv = 60 / w.rpm, tw = performance.now() / 1000;
+        e.shotTok = Math.min(3, (e.shotTok ?? 3) + (tw - (e.shotAt ?? tw)) / (iv * 0.9)); e.shotAt = tw;
+        if (e.shotTok < 1) return;
+        e.shotTok -= 1; e.lastShot = this.now;
         e.protUntil = 0;
         const o = m.o, end = m.e;
         if (Array.isArray(o) && Array.isArray(end) && o.length === 3 && end.length === 3 && [...o, ...end].every(Number.isFinite)) {
@@ -328,10 +342,13 @@ export class Room {
       case 'g:loadout': {
         const user = this.hooks.user(e.uid);
         if (!user) return;
-        const p = WEAPONS[m.primary], s = WEAPONS[m.secondary];
-        if (p && p.slot === 'primary' && user.owned.weapons.includes(p.id)) e.loadout.primary = p.id;
-        if (s && s.slot === 'secondary' && user.owned.weapons.includes(s.id)) e.loadout.secondary = s.id;
-        this.send(e, { t: 'g:loadout', loadout: e.loadout });
+        const own = (k) => (typeof k === 'string' && Object.hasOwn(WEAPONS, k) ? WEAPONS[k] : null);
+        const p = own(m.primary), s = own(m.secondary);
+        // gilt erst ab dem nächsten Einstieg, damit Client und Server dieselbe Waffe kennen
+        const nl = e.nextLoadout || (e.nextLoadout = { ...e.loadout });
+        if (p && p.slot === 'primary' && user.owned.weapons.includes(p.id)) nl.primary = p.id;
+        if (s && s.slot === 'secondary' && user.owned.weapons.includes(s.id)) nl.secondary = s.id;
+        this.send(e, { t: 'g:loadout', loadout: nl });
         break;
       }
       case 'g:chat': {
@@ -493,6 +510,7 @@ export class Room {
     else { const top = [...this.ents].sort((a, b) => b.kills - a.kills || a.deaths - b.deaths)[0]; if (top) { winner = top.team; winnerN = top.n; } }
     const duration = Math.round(m.time - this.timeLeft);
     for (const e of this.humans) {
+      if (!e.ws) continue; // wer nicht mehr verbunden ist, bekommt keine Belohnung
       const win = e.team === winner;
       const xp = e.kills * 100 + e.hs * 25 + e.caps * 150 + (win ? 500 : 150) + Math.min(300, Math.round(duration / 2));
       const cash = Math.round(xp * 0.6);
